@@ -42,7 +42,7 @@ a{color:var(--accent)}
 <header class="head">
   <div>
     <h1>리프트바운드 우승 덱 북</h1>
-    <p>국내 대회 우승 덱 모음 · <span id="updated"></span> 기준</p>
+    <p>국내 대회 우승 덱 모음 · <b id="checked"></b> · <span id="updated"></span> 반영</p>
   </div>
 </header>
 <section class="tiles" aria-label="요약">
@@ -191,6 +191,8 @@ a.card{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;
 
 <script>
 // 새 덱은 배열 맨 위에 한 줄로 추가합니다. no: 우승덱 번호, src: 갤러리 글 번호.
+// 마지막으로 새 글을 확인한 날짜(한국 시간). 매일 확인할 때마다 이 줄의 날짜만 바꿉니다.
+const UPDATED="2026-12-25";
 const DECKS=[
 /*NEW_DECKS_HERE*/
 {"no":17,"src":15949,"name":"강화 미드레인지 피오라","legend":"피오라, 결투의 대가","event":"넥서스 나이트","store":"세컨드루트","region":"서울 관악구","date":"2026-12-24","players":10,"winner":"MVM SANDO","runes":{"신체":5,"질서":7},"champion":"피오라, 자격 있는 자","units":[["아크샨, 말썽쟁이",2],["피오라, 승리자",2],["세트, 싸움꾼",3],["투기장 신참",3],["바다 원숭이",1],["이름 없는 영웅",3],["일등항해사",3],["킨코우 수도승",1],["유령 부인",3],["길들인 드래곤",2]],"gears":[["미끼 갈고리",2],["B.F. 대검",3]],"spells":[["일단 한 대 맞아",3],["죽음의 마수",1],["숨겨진 칼날",2],["응수",2],["영광의 부름",3]],"bf":["가라앉은 사원","트리파르 주둔지","촛불 성소"],"side":[["파괴 공작",1],["인양",2],["약자 도륙",2],["숨겨진 칼날",1],["응수",1],["피오라, 비교 불가",1],["아크샨, 말썽쟁이",1],["유물 사냥꾼",1]],"set":"스피릿포지드","note":{"style":"버프로 유닛을 키워 전투를 이기고, 그때마다 전설로 룬을 늘려 가는 강화형 미드레인지","pros":["일단 한 대 맞아·영광의 부름으로 순간 위력을 크게 올려 전투와 룬 가속을 함께 챙긴다","미끼 갈고리와 유령 부인으로 죽은 유닛을 다시 자원으로 바꾼다","숨겨진 칼날·길들인 드래곤으로 큰 유닛도 직접 처리할 수 있다"],"cons":["평균 코스트 3.23으로 무거운 편이다. 8코스트 길들인 드래곤이 초반 손에 잡히면 느려진다","주문 대응은 응수 2장뿐이라 버프한 유닛이 바운스(처벌·돌풍)당하면 손해가 크다","숨겨진 칼날은 상대에게 2장을 뽑게 해 주므로 쓸 타이밍을 골라야 한다"]}},
@@ -356,6 +358,7 @@ function route(){
 
 const champs=tally(champOf),stores=tally(d=>d.store),last=DECKS[0];
 $("updated").textContent=md(last.date)+" 대회까지";
+$("checked").textContent="업데이트 "+UPDATED.replace(/-/g,".");
 $("t-decks").textContent=DECKS.length+"개";
 $("t-top").textContent=champs[0][0]+" "+champs[0][1]+"회";
 $("t-last").textContent=champOf(last)+" · "+md(last.date);
