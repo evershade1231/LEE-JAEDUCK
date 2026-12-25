@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>리프트바운드 우승 덱 북</title>
+<meta name="claude:search" content="리프트바운드 TCG 국내 대회 우승 덱을 모아 보는 덱 북. 챔피언·매장별로 걸러 보고, 덱을 누르면 메인 덱·전장·사이드보드 카드 목록이 열린다. 동향 탭에서 챔피언별 우승 횟수와 자주 쓰인 카드를 막대로 본다. 우승 덱리스트 모음, 메타 트래커.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
+<style>
+/* 배치: 좁은 한 단 장부. 위에 요약, 가운데 걸러 보기, 아래에 날짜순 덱 줄. 룬 영역 색 점이 덱의 색을 알려 준다. */
+:root{--bg:#f3f4f8;--panel:#fff;--ink:#171a2b;--sub:#5d6380;--line:#dcdfea;--accent:#4a3fd0;--accent-soft:#e8e6fb;
+--display:"Black Han Sans","Pretendard",sans-serif;--body:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10121c;--panel:#191c2b;--ink:#eceefa;--sub:#9aa0c0;--line:#2c3048;--accent:#9d94ff;--accent-soft:#272450}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10121c;--panel:#191c2b;--ink:#eceefa;--sub:#9aa0c0;--line:#2c3048;--accent:#9d94ff;--accent-soft:#272450}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 96px}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;margin-bottom:16px}
+.head h1{font-family:var(--display);font-weight:400;font-size:28px;line-height:1.15;margin:0;text-wrap:balance}
+.head p{margin:4px 0 0;color:var(--sub);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.tile b{display:block;font-size:20px;line-height:1.2}
+.tile span{font-size:12px;color:var(--sub)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs a{padding:10px 14px;text-decoration:none;color:var(--sub);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+</style>
+<header class="head">
+  <div>
+    <h1>리프트바운드 우승 덱 북</h1>
+    <p>국내 대회 우승 덱 모음 · <span id="updated"></span> 기준</p>
+  </div>
+</header>
+<section class="tiles" aria-label="요약">
+  <div class="tile"><b class="num" id="t-decks"></b><span>우승 덱</span></div>
+  <div class="tile"><b id="t-top"></b><span>최다 우승 챔피언</span></div>
+  <div class="tile"><b id="t-last"></b><span>가장 최근 우승</span></div>
+</section>
+<nav class="tabs" aria-label="보기">
+  <a href="#decks" id="tab-decks">덱 목록</a>
+  <a href="#trend" id="tab-trend">동향</a>
+</nav>
+
+<style>
+.search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:thin}
+.chip{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .chip[aria-pressed="true"]{color:#10121c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip[aria-pressed="true"]{color:#10121c}}
+.chip i{font-style:normal;opacity:.7;margin-left:4px}
+.label{font-size:12px;color:var(--sub);margin:10px 0 0}
+.count{font-size:13px;color:var(--sub);margin:14px 0 8px}
+.deck{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.deck summary{list-style:none;cursor:pointer;padding:12px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center}
+.crest{grid-row:1/3;width:44px;height:44px;display:block}
+.crest text{font-family:var(--display);font-size:19px;fill:#fff}
+.deck summary::-webkit-details-marker{display:none}
+.deck .who{font-family:var(--display);font-size:19px;line-height:1.25}
+.deck .tag{font-family:var(--body);font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.deck .date{font-size:13px;color:var(--sub);text-align:right}
+.deck .meta{grid-column:2/-1;font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.body{border-top:1px solid var(--line);padding:12px 14px 14px;display:grid;gap:12px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 12px;margin:0}
+.facts dt{font-size:12px;color:var(--sub)}
+.facts dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.split{height:10px;border-radius:5px;overflow:hidden;display:flex;background:var(--line)}
+.split span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--sub);margin-top:4px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.cards h3{font-size:13px;margin:0 0 4px;color:var(--sub);font-weight:600}
+.cards ul{list-style:none;margin:0;padding:0;columns:2;column-gap:16px}
+.cards li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line);break-inside:avoid;font-size:14px}
+.cards li b{color:var(--sub);font-weight:600}
+.cards li span{display:flex;align-items:center;gap:6px;min-width:0}
+.cost{flex:none;font-style:normal;font-size:12px;font-weight:700;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:#888}
+.curve{display:flex;gap:4px;align-items:flex-end;height:84px}
+.curve div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.curve i{display:block;width:100%;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
+.curve i.zero{background:var(--line)}
+.curve em{font-style:normal;font-size:11px;font-weight:600}
+.curve small{font-size:11px;color:var(--sub)}
+.sub-h{font-size:13px;margin:0 0 4px;color:var(--sub);font-weight:600}
+@media (max-width:420px){.cards ul{columns:1}}
+.src{font-size:13px}
+a.card{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--sub)}
+.tip{font-size:12px;color:var(--sub);margin:0}
+.study{display:grid;gap:8px;background:var(--bg);border-radius:10px;padding:12px}
+.study p{margin:0;font-weight:600}
+.study h3{font-size:13px;margin:0 0 2px;color:var(--sub)}
+.study ul{margin:0;padding-left:18px;font-size:14px}
+.study li{margin:2px 0}
+.study small{color:var(--sub);font-size:12px}
+.empty{padding:28px 0;text-align:center;color:var(--sub)}
+</style>
+<main id="view-decks">
+  <input class="search" id="q" type="search" placeholder="챔피언, 우승자, 매장, 카드 이름 검색" aria-label="덱 검색" autocomplete="off">
+  <p class="label">챔피언</p>
+  <div class="chips" id="champ-chips"></div>
+  <p class="label">매장</p>
+  <div class="chips" id="store-chips"></div>
+  <p class="count" id="count"></p>
+  <div id="list"></div>
+</main>
+
+<style>
+.block{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.block h2{font-size:16px;margin:0 0 2px}
+.block .hint{font-size:12px;color:var(--sub);margin:0 0 10px}
+.bar{display:grid;grid-template-columns:minmax(84px,34%) 1fr auto;gap:8px;align-items:center;padding:4px 0;font-size:14px}
+.bar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .track{height:12px;background:var(--bg);border-radius:6px;overflow:hidden;display:flex}
+.bar .fill{height:100%;background:var(--accent);border-radius:6px 0 0 6px}
+.bar .fill.old{background:var(--sub);opacity:.45;border-radius:0}
+.bar .v{font-size:13px;color:var(--sub);min-width:3.2em;text-align:right}
+.days{display:flex;gap:4px;align-items:flex-end;height:96px;padding-top:6px}
+.day{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%}
+.day .col{width:100%;max-width:26px;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
+.day .col.zero{background:var(--line)}
+.day small{font-size:10px;color:var(--sub);white-space:nowrap}
+.day em{font-style:normal;font-size:11px;font-weight:600}
+.news{list-style:none;margin:0;padding:0}
+.news li{padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.news li:last-child{border-bottom:0}
+.news small{display:block;color:var(--sub);font-size:12px}
+.note{font-size:12px;color:var(--sub);margin:16px 0 0}
+</style>
+<main id="view-trend" hidden>
+  <section class="block">
+    <h2>챔피언별 우승</h2>
+    <p class="hint">진한 막대는 최근 7일, 옅은 막대는 그 이전 우승입니다.</p>
+    <div id="tr-champ"></div>
+  </section>
+  <section class="block">
+    <h2>챔피언별 평균 코스트</h2>
+    <p class="hint">선발 챔피언을 포함한 메인 덱 40장의 평균 에너지 코스트입니다.</p>
+    <div id="tr-cost"></div>
+  </section>
+  <section class="block">
+    <h2>날짜별 우승 덱 수</h2>
+    <p class="hint">대회가 열린 날 기준입니다.</p>
+    <div class="days" id="tr-days"></div>
+  </section>
+  <section class="block">
+    <h2>많이 쓰인 메인 덱 카드</h2>
+    <p class="hint">이 카드를 넣은 우승 덱 수입니다. 괄호 안은 넣은 덱의 평균 장수.</p>
+    <div id="tr-cards"></div>
+  </section>
+  <section class="block">
+    <h2>많이 쓰인 사이드보드 카드</h2>
+    <p class="hint">사이드보드가 공개된 덱만 셉니다.</p>
+    <div id="tr-side"></div>
+  </section>
+  <section class="block">
+    <h2>룬 영역</h2>
+    <p class="hint">전설의 영역 기준으로, 그 영역을 쓴 우승 덱 수입니다.</p>
+    <div id="tr-runes"></div>
+  </section>
+  <section class="block">
+    <h2>덱리스트 없이 알려진 우승 소식</h2>
+    <p class="hint">매장 X·인스타그램 등에서 결과만 공개된 전승·우승입니다. 카드 통계에는 넣지 않습니다.</p>
+    <p class="sub-h">덱리스트 유무와 상관없이 본 챔피언별 우승·전승 (스피릿포지드 환경). 진한 막대는 덱리스트가 있는 우승</p>
+    <div id="tr-all" style="margin-bottom:12px"></div>
+    <div id="tr-news"></div>
+  </section>
+  <section class="block">
+    <h2>전장</h2>
+    <p class="hint">전장이 공개된 덱에서 고른 횟수입니다.</p>
+    <div id="tr-bf"></div>
+  </section>
+</main>
+
+<p class="note">덱 자료 출처: 디시인사이드 리프트바운드 마이너 갤러리, SANDO 님의 「스피릿포지드 환경 국내 우승덱」 정리 글. 덱마다 원문 링크가 있습니다. 메인 덱 장수는 선발 챔피언 1장을 뺀 39장 기준입니다. 카드별 코스트와 영역은 Riftcodex 자료를 쓰는 리프트바운드 시뮬레이터(한글판)의 카드 목록에서 확인했습니다. 덱 문양은 영역 색으로 만든 것이며 공식 카드 그림이 아닙니다.</p>
+</div>
+
+<script>
+// 새 덱은 배열 맨 위에 한 줄로 추가합니다. no: 우승덱 번호, src: 갤러리 글 번호.
+const DECKS=[
+/*NEW_DECKS_HERE*/
+{"no":17,"src":15949,"name":"강화 미드레인지 피오라","legend":"피오라, 결투의 대가","event":"넥서스 나이트","store":"세컨드루트","region":"서울 관악구","date":"2026-12-24","players":10,"winner":"MVM SANDO","runes":{"신체":5,"질서":7},"champion":"피오라, 자격 있는 자","units":[["아크샨, 말썽쟁이",2],["피오라, 승리자",2],["세트, 싸움꾼",3],["투기장 신참",3],["바다 원숭이",1],["이름 없는 영웅",3],["일등항해사",3],["킨코우 수도승",1],["유령 부인",3],["길들인 드래곤",2]],"gears":[["미끼 갈고리",2],["B.F. 대검",3]],"spells":[["일단 한 대 맞아",3],["죽음의 마수",1],["숨겨진 칼날",2],["응수",2],["영광의 부름",3]],"bf":["가라앉은 사원","트리파르 주둔지","촛불 성소"],"side":[["파괴 공작",1],["인양",2],["약자 도륙",2],["숨겨진 칼날",1],["응수",1],["피오라, 비교 불가",1],["아크샨, 말썽쟁이",1],["유물 사냥꾼",1]],"set":"스피릿포지드","note":{"style":"버프로 유닛을 키워 전투를 이기고, 그때마다 전설로 룬을 늘려 가는 강화형 미드레인지","pros":["일단 한 대 맞아·영광의 부름으로 순간 위력을 크게 올려 전투와 룬 가속을 함께 챙긴다","미끼 갈고리와 유령 부인으로 죽은 유닛을 다시 자원으로 바꾼다","숨겨진 칼날·길들인 드래곤으로 큰 유닛도 직접 처리할 수 있다"],"cons":["평균 코스트 3.23으로 무거운 편이다. 8코스트 길들인 드래곤이 초반 손에 잡히면 느려진다","주문 대응은 응수 2장뿐이라 버프한 유닛이 바운스(처벌·돌풍)당하면 손해가 크다","숨겨진 칼날은 상대에게 2장을 뽑게 해 주므로 쓸 타이밍을 골라야 한다"]}},
+{"no":16,"src":15948,"name":"미드레인지 마스터 이","legend":"마스터 이, 우주 검사","event":"넥서스 나이트","store":"오즈보드게임카페 신림점","region":"서울 관악구","date":"2026-12-23","players":8,"winner":"천안골목대장","runes":null,"champion":"마스터 이, 연마","units":[["외로운 포로",3],["무장 해제 갈퀴",2],["일등항해사",2],["나보리 정찰병",2],["스텔라콘치기",2],["유물 사냥꾼",3],["맛있는 요정단",1]],"gears":[["존야의 모래시계",2],["삼위일체",2]],"spells":[["준비 태세",3],["반항",3],["매혹",3],["일단 한 대 맞아",2],["규율",3],["퍽!",1],["사막의 부름",3],["어림없다",2]],"bf":["레이븐블룸 예술학교","신의 버드나무 숲","포로 뭉치 대장간"],"side":null,"set":"스피릿포지드","note":{"style":"유닛을 전장마다 하나씩 세워 단독 방어 보너스를 받고, 반응 주문으로 지키는 수비형 미드레인지","pros":["전설 효과로 혼자 방어하는 유닛이 +2 위력을 받아 적은 유닛으로 여러 전장을 지킨다","반항 3·어림없다 2에 존야의 모래시계까지 있어 핵심 유닛을 지키기 쉽다","사막의 부름으로 후반에 남는 에너지를 병사 토큰으로 바꿀 수 있다"],"cons":["유닛 카드가 15장으로 적어 초반 전개가 꼬이면 전장을 못 잡는다","보너스가 '단독'일 때만 붙으므로 유닛을 한 전장에 모으면 손해다","불꽃 풀무질 같은 광역 피해와 여러 유닛 동시 공격에 약하다. 사이드보드는 원문에 없다"]}},
+{"no":15,"src":15903,"name":"주문 컨트롤 이즈리얼","legend":"이즈리얼, 무모한 탐험가","event":"넥서스 나이트","store":"카드빌리지 천안점","region":"충남 천안시","date":"2026-12-19","players":4,"winner":"LionEyes","runes":{"정신":6,"혼돈":6},"champion":"이즈리얼, 신동","units":[["피즈, 재간둥이",3],["벡스, 침울",1],["레이븐블룸 학생",3],["열정적인 수습생",3],["타짜",3],["꼬리 천 개 주시자",2],["정신 분쇄자",1]],"gears":[],"spells":[["마비",3],["불꽃 풀무질",3],["속임수 덱",3],["허용 손실",1],["차가운 손길",2],["강압 흥정",1],["바람을 타고",2],["처벌",1],["고통의 대가",3],["비전 이동",2],["특이점",2]],"bf":["폭풍의 인장","수행자의 오르막","마라이 첨탑"],"side":[["허용 손실",2],["연막탄",1],["강압 흥정",1],["처벌",1],["시간선 뒤집기",1],["벡스, 침울",1],["꼬리 천 개 주시자",1],["정신 분쇄자",2]],"set":"스피릿포지드","note":{"style":"피해·약화 주문으로 판을 정리하며 전설 드로우로 손패를 유지하는 주문 컨트롤","pros":["마비·불꽃 풀무질 같은 1코스트 지정 주문이 많아 한 턴에 두 번 지정해 전설 드로우를 얻기 쉽다","피즈와 열정적인 수습생이 주문을 재사용하고 싸게 만들어 준다","타짜의 골드로 특이점·꼬리 천 개 주시자 같은 고코스트를 당겨 쓴다"],"cons":["참가 4명 대회 결과라 표본이 작다","유닛이 16장이고 저위력 위주라 전장 점수를 빨리 쌓지는 못한다","주문 의존도가 높아 반항 같은 카운터를 든 덱 상대로는 중요한 주문을 아껴야 한다"]}},
+{"no":14,"src":15830,"name":"미드레인지 마스터 이","legend":"마스터 이, 우주 검사","event":"넥서스 나이트","store":"어바웃TCG","region":"서울 관악구","date":"2026-12-22","players":null,"winner":"MVM Honeychick","runes":{"평정":5,"신체":7},"champion":"마스터 이, 연마","units":[["피오라, 비교 불가",2],["이렐리아, 열성",2],["시계태엽 지킴이",2],["외로운 포로",3],["바다 원숭이",2],["일등항해사",2],["스텔라콘치기",2],["유물 사냥꾼",3]],"gears":[["존야의 모래시계",2],["수호 천사",1],["삼위일체",1]],"spells":[["준비 태세",3],["매혹",2],["반항",2],["일단 한 대 맞아",3],["규율",3],["퍽!",1],["정면 승부",1],["어림없다",1],["바람 장막",1]],"bf":["썩은 아귀 둥지","바위가 떨어지는 길","포로 뭉치 대장간"],"side":[["반항",1],["퍽!",1],["야수화",1],["어림없다",1],["무장 해제 갈퀴",2],["아크샨, 말썽쟁이",2],["하얀불꽃 수호자",2]],"set":"스피릿포지드","note":{"style":"1대1 전투에 강한 유닛과 순간 버프로 전장을 하나씩 가져가는 공격적인 마스터 이","pros":["전설의 단독 방어 보너스에 피오라, 비교 불가(1대1 위력 2배)와 준비 태세가 겹쳐 단독 전투가 매우 강하다","유물 사냥꾼은 상대 주문·능력의 대상이 되지 않아 버프를 안전하게 받는다","일등항해사·정면 승부로 낸 턴에 바로 움직일 수 있다"],"cons":["한 유닛에 버프를 몰아 주는 구조라 스턴(퍽!)이나 바운스에 템포를 크게 잃는다","토큰을 넓게 까는 덱 상대로는 전투 한 번 이겨도 전장 수에서 밀릴 수 있다","7코스트 선발 챔피언은 후반 카드다. 초반은 2~3코스트 유닛으로 버텨야 한다"]}},
+{"no":13,"src":15829,"name":"장비·토큰 아지르","legend":"아지르, 사막의 황제","event":"넥서스 나이트","store":"T1 베이스캠프 강남점","region":"서울 서초구","date":"2026-12-21","players":30,"winner":"윽 판","runes":{"평정":7,"질서":5},"champion":"아지르, 군주","units":[],"gears":[["도란의 방패",3],["전령의 눈",3],["야수화",3],["수호 천사",2],["B.F. 대검",3]],"spells":[["준비 태세",2],["반항",2],["규율",3],["사막의 부름",3],["안면 강타",2],["죽음의 마수",3],["인양",1],["숨겨진 칼날",3],["근위병",3],["일어나라!",3]],"bf":["트리파르 주둔지","전설의 전당","권좌"],"side":[["매혹",2],["반항",1],["안면 강타",1],["인양",2],["약자 도륙",1],["바람 장막",2]],"set":"스피릿포지드","note":{"style":"유닛 카드 없이 장비와 모래 병사 토큰만으로 전장을 채우는 장비·토큰 덱","pros":["장비를 낸 턴마다 전설로 병사를 만들 수 있어 손패 소모 없이 유닛이 늘어난다","일어나라!로 장비 수만큼 병사를 한 번에 깔아 여러 전장을 동시에 압박한다","병사가 토큰이라 상대의 단일 제거와 교환해도 손해가 적다"],"cons":["발열 광선(도구 전부 파괴)·허용 손실·무장 해제 갈퀴 같은 도구 제거에 매우 취약하다","위력 2짜리 병사는 불꽃 풀무질·포탄 세례 같은 광역 피해에 한꺼번에 정리된다","전설 능력은 장비를 낸 턴에만 쓸 수 있어 장비가 손에 없으면 멈춘다"]}},
+{"no":12,"src":15707,"name":"공격형 미드레인지 드레이븐","legend":"드레이븐, 화려한 처형자","event":"스토어 예선","store":"카드빈","region":"경기 성남시 분당구","date":"2026-12-20","players":25,"winner":"AKG 김도학","runes":{"분노":6,"혼돈":6},"champion":"드레이븐, 과시","units":[["카이사, 생존자",3],["다리우스, 트리파르",2],["파도전환자",3],["보물 사냥꾼",3],["극성 팬",3],["녹서스의 기대주",3],["브린히르 썬더송",2],["강철의 선도자",3],["심해의 괴수",2]],"gears":[["회전 도끼",3],["밤의 끝자락",1]],"spells":[["속임수 덱",3],["역경을 뚫고",1],["유성",1],["점멸",2],["강압 흥정",1],["처벌",2],["휘릭휘릭",1]],"bf":["수행자의 오르막","타곤의 봉우리","보물 궤짝"],"side":[["역경을 뚫고",2],["유성",1],["처벌",1],["휘릭휘릭",1],["강압 흥정",1],["최후의 의식",1],["발열 광선",3]],"set":"스피릿포지드","note":{"style":"유닛으로 계속 전투를 걸고, 이길 때마다 전설로 카드를 뽑는 공격형 미드레인지","pros":["전투에서 이기면 드로우가 따라와 공격을 이어 가도 손패가 마르지 않는다","브린히르 썬더송으로 상대가 카드를 못 내는 턴을 만들어 큰 공격을 통과시킨다","사이드보드에 발열 광선 3장이 있어 장비 덱 상대로 판을 뒤집을 수 있다"],"cons":["평균 코스트 3.23으로 무겁다. 5코스트 이상 유닛이 많아 초반 손패가 꼬일 수 있다","전투에서 지면 드로우 엔진이 멈춘다. 상대의 위력 증감 주문(규율·연막탄)을 계산에 넣어야 한다","주문 대응은 강압 흥정 1장뿐이다"]}},
+{"no":11,"src":15706,"name":"템포 콤보 이렐리아","legend":"이렐리아, 칼날 무희","event":"넥서스 나이트","store":"리얼카드샵","region":"서울 서대문구","date":"2026-12-19","players":16,"winner":"따뜻한 토마토","runes":null,"champion":"이렐리아, 열성","units":[["벡스, 침울",1],["외로운 포로",2],["파도전환자",3],["스텔라콘치기",3]],"gears":[["존야의 모래시계",2],["수호 천사",2],["신속의 장화",3]],"spells":[["준비 태세",2],["반항",3],["매혹",2],["속임수 덱",2],["돌풍",1],["저항의 춤",2],["규율",3],["어림없다",1],["점멸",2],["강압 흥정",1],["바람을 타고",2],["처벌",2]],"bf":["가라앉은 사원","수행자의 오르막","타곤의 봉우리"],"side":null,"set":"스피릿포지드","note":{"style":"이렐리아를 주문으로 지정해 다시 준비시키며 한 턴에 여러 전장을 정복하는 템포 콤보","pros":["평균 코스트 2.08로 가볍고, 바람을 타고·신속의 장화로 이렐리아가 한 턴에 여러 번 움직인다","반항 3·어림없다·존야의 모래시계·수호 천사로 이렐리아를 지킬 수단이 많다","스텔라콘치기와 속임수 덱으로 필요한 카드를 찾는다"],"cons":["이렐리아 한 장에 크게 기대는 덱이라 이렐리아가 묶이거나 손에 없으면 힘이 급감한다","유닛이 9장뿐이라 전장을 오래 지키는 싸움은 불리하다","지정·재준비 순서 계산이 많아 숙련이 필요하다. 사이드보드는 원문에 없다"]}},
+{"no":10,"src":15656,"name":"버프 미드레인지 세트","legend":"세트, 우두머리","event":"넥서스 나이트","store":"트레이너스","region":"경기 안양시 동안구","date":"2026-12-18","players":11,"winner":"제제난","runes":null,"champion":"세트, 두목","units":[["루시안, 무자비",2],["피오라, 승리자",3],["클라우드필드의 시트리아",3],["투기장 신참",3],["바다 원숭이",3],["일등항해사",3],["킨코우 수도승",2],["요정용",2]],"gears":[["투기장 술집",2]],"spells":[["파괴 공작",3],["일단 한 대 맞아",3],["대미 장식",3],["죽음의 마수",1],["숨겨진 칼날",2],["도전",2],["영광의 부름",2]],"bf":["가라앉은 사원","히라나 수도원","신의 버드나무 숲"],"side":null,"set":"스피릿포지드","note":{"style":"버프를 여러 유닛에 나눠 쌓고, 전설로 죽을 유닛을 되살리며 밀어붙이는 버프 미드레인지","pros":["버프 받은 유닛이 죽을 때 전설이 버프를 대신 쓰고 회수해 줘서 제거에 잘 버틴다","유닛 21장으로 전개가 안정적이고, 세트, 두목은 버프 유닛 수만큼 커진다","파괴 공작 3장으로 상대 손의 핵심 주문·장비를 미리 뺀다"],"cons":["카운터 주문이 없어 바운스(처벌·돌풍)에는 쌓은 버프가 그대로 사라진다","요정용·킨코우 수도승처럼 버프 대상이 있어야 제값을 하는 카드가 많아 빈 판에서는 약하다","사이드보드는 원문에 없다"]}},
+{"no":9,"src":15655,"name":"템포 컨트롤 이즈리얼","legend":"이즈리얼, 무모한 탐험가","event":"넥서스 나이트","store":"카드숲","region":"서울 관악구","date":"2026-12-17","players":11,"winner":"장하준","runes":null,"champion":"이즈리얼, 신동","units":[["피즈, 재간둥이",3],["약탈자 포로",3],["보물 사냥꾼",2],["바람 소리꾼",3],["교활한 갑판원",3],["꼬리 천 개 주시자",2]],"gears":[],"spells":[["마비",3],["불꽃 풀무질",3],["돌풍",3],["속임수 덱",3],["차가운 손길",2],["연막탄",1],["처벌",2],["정령 부름",1],["고통의 대가",3],["특이점",2]],"bf":["마라이 첨탑","요새화 진형","공허의 문"],"side":[["후퇴",1],["허용 손실",1],["전량 회수",1],["강압 흥정",2],["처벌",1],["소매치기",2],["비전 이동",1],["벡스, 침울",1]],"set":"스피릿포지드","note":{"style":"바운스와 약화 주문으로 상대 전개를 늦추며 이득을 쌓는 템포형 이즈리얼","pros":["돌풍 3·바람 소리꾼 3으로 위력 3 이하 유닛을 계속 손으로 돌려보낸다","싼 지정 주문이 많아 전설 드로우 조건(한 턴 두 번 지정)을 채우기 쉽다","약탈자 포로·보물 사냥꾼의 골드로 후반 특이점과 주시자를 당겨 쓴다"],"cons":["돌풍과 바람 소리꾼은 위력 4 이상 유닛에는 못 쓴다. 큰 유닛·버프 덱 상대로 효율이 떨어진다","메인에 카운터 주문이 없다","바운스는 임시 대응이라 그 사이에 점수를 내지 못하면 다시 밀린다"]}},
+{"no":8,"src":15598,"name":"번 컨트롤 카이사","legend":"카이사, 공허의 딸","event":"넥서스 나이트","store":"어바웃TCG","region":"서울 관악구","date":"2026-12-18","players":15,"winner":"MVM 왕호왕후","runes":{"분노":7,"정신":5},"champion":"카이사, 생존자","units":[["카이사, 생존자",1],["감시하는 보초",3],["레이븐블룸 학생",2],["약탈자 포로",3],["설교하는 요들",3],["녹서스의 기대주",3],["강철의 선도자",2],["꼬리 천 개 주시자",3]],"gears":[],"spells":[["쪼개기",2],["마법공학 광선",3],["마비",3],["불꽃 풀무질",2],["유성",3],["연막탄",2],["로켓 세례",1],["특이점",1],["시간 왜곡",2]],"bf":["투기장의 최고봉","공허의 문","촛불 성소"],"side":[["렝가, 습격",2],["소매치기",2],["발열 광선",2],["브린히르 썬더송",2],["특이점",1],["이케시아 폭우",1]],"set":"스피릿포지드","note":{"style":"피해 주문으로 판을 비우고 시간 왜곡의 추가 턴으로 마무리하는 번 컨트롤","pros":["전설이 주문용 룬을 더해 줘서 큰 주문을 한 턴 빨리 쓴다","마법공학 광선·유성·특이점 등 피해 주문이 10장 들어 작은 유닛 덱을 압도한다","감시하는 보초·설교하는 요들이 버티면서 카드를 뽑아 준다"],"cons":["평균 코스트 3.20으로 무겁고 10코스트 시간 왜곡은 초반에 죽은 카드다","제거가 전부 피해 기반이라 버프로 커진 유닛이나 대상 지정 불가 유닛에 약하다","카운터가 없어 상대 반응 주문에 맞대응할 수 없다. 아지르 상대가 어렵다는 평가가 있다"]}},
+{"no":7,"src":15518,"name":"도구 엔진 오른","legend":"오른, 거산의 화염","event":"넥서스 나이트","store":"트랩카드 TCG","region":"서울 중랑구","date":"2026-12-16","players":13,"winner":"기름돌이","runes":null,"champion":"오른, 대장장이","units":[["시계태엽 지킴이",3],["외로운 포로",3],["감시하는 보초",3],["설교하는 요들",2],["정비 팀",3],["드롭보더",3]],"gears":[["집중의 문장",3],["포로 간식",3],["천 갑옷",1],["예지의 가면",1],["수호 천사",1],["야수화",3],["스테락의 도전",3],["슈렐리아의 진혼곡",1]],"spells":[["매혹",2],["반항",3],["후퇴",1]],"bf":null,"side":null,"set":"스피릿포지드","note":{"style":"전설과 집중의 문장으로 도구를 싸게 깔고, 도구에 반응하는 유닛으로 이득을 보는 도구 엔진 덱","pros":["전설이 도구 전용 룬을 주고 집중의 문장이 0코스트라 초반 전개가 빠르다(평균 2.08)","정비 팀·드롭보더가 도구를 낼 때마다 다시 준비되어 한 턴에 여러 번 움직인다","감시하는 보초·설교하는 요들·포로 간식 등 드로우가 많아 손패가 잘 안 마른다"],"cons":["도구가 16장이라 발열 광선·허용 손실에 한 번 맞으면 복구가 어렵다","상대를 직접 방해하는 주문이 매혹 2·반항 3·후퇴 1뿐이다","전장과 사이드보드는 원문에 없다"]}},
+{"no":6,"src":15517,"name":"공격형 템포 애니","legend":"애니, 어둠의 아이","event":"넥서스 나이트","store":"꾸러기 카드샵","region":"서울 영등포구","date":"2026-12-16","players":16,"winner":"PGS Palmblad","runes":{"분노":6,"혼돈":6},"champion":"애니, 고집불통","units":[["렉사이, 침투자",3],["렝가, 습격",3],["카이사, 생존자",3],["행상인",3],["파도전환자",2],["극성 팬",3],["녹서스의 기대주",3],["강철의 선도자",3]],"gears":[["롱소드",2]],"spells":[["쪼개기",2],["속임수 덱",3],["점멸",3],["바람을 타고",2],["처벌",2],["강압 흥정",2]],"bf":["투기장의 최고봉","자운 땅굴","권좌"],"side":[["돌풍",1],["전량 회수",1],["역경을 뚫고",1],["강압 흥정",1],["처벌",1],["휘릭휘릭",1],["벡스, 침울",2],["발열 광선",1],["심해의 괴수",1]],"set":"스피릿포지드","note":{"style":"싸고 빠른 유닛으로 공격하고, 전설로 되살린 룬을 상대 턴 대응에 쓰는 공격형 템포 덱","pros":["전설이 턴 끝에 룬 2개를 다시 준비시켜 내 턴에 다 쓰고도 상대 턴에 렝가·강압 흥정·점멸을 쓸 수 있다","유닛 23장이라 압박이 끊기지 않고, 렝가는 공격 중인 전장에 바로 합류한다","점멸 3장으로 불리한 전투에서 유닛을 빼낸다"],"cons":["확정 제거가 없고 처벌(바운스)에 의존해 큰 방어 유닛은 쪼개기로 뚫어야 한다","드로우 수단이 속임수 덱과 카이사 정도라 길어지면 손패가 마른다","6코스트 강철의 선도자 3장은 초반 손패에 겹치면 부담이다"]}},
+{"no":5,"src":15470,"name":"장비 미드레인지 잭스","legend":"잭스, 무기의 달인","event":"넥서스 나이트","store":"오즈보드게임카페 신림점","region":"서울 관악구","date":"2026-12-16","players":16,"winner":"MVM Ho","runes":{"평정":6,"신체":6},"champion":"잭스, 추종 불허","units":[["루시안, 무자비",2],["아크샨, 말썽쟁이",1],["아펠리오스, 고귀",2],["시계태엽 지킴이",3],["일등항해사",2],["스텔라콘치기",2],["유물 사냥꾼",1]],"gears":[["워모그의 갑옷",3],["야수화",3],["수호 천사",3],["뼈분쇄자",2]],"spells":[["매혹",2],["반항",2],["일단 한 대 맞아",1],["규율",3],["어림없다",2],["도전",2],["반격",3]],"bf":["가라앉은 사원","타곤의 봉우리","히라나 수도원"],"side":[["반항",1],["일단 한 대 맞아",1],["사막의 부름",1],["존야의 모래시계",1],["퍽!",1],["어림없다",1],["포탄 세례",1],["바람 장막",1],["적응형 기기",2]],"set":"스피릿포지드","note":{"style":"전설로 장비를 이 유닛에서 저 유닛으로 옮기며 전투 계산을 뒤집는 장비 미드레인지","pros":["장비 11장을 전설로 필요한 전장에 옮겨 붙여 공격과 방어를 모두 조절한다","반격 3·규율 3·어림없다 2·반항 2로 장비 붙인 유닛을 지킨다","아펠리오스가 장비를 받을 때마다 룬 준비·추가·버프 중 하나를 준다"],"cons":["장비 의존 덱이라 발열 광선·허용 손실·무장 해제 갈퀴에 약하다","유닛이 13장(선발 챔피언 제외)으로 적어 장비만 손에 잡히는 사고가 난다","전설 능력에 에너지와 행동을 쓰므로 턴마다 쓸 순서를 미리 정해야 한다"]}},
+{"no":4,"src":15469,"name":"미드레인지 마스터 이","legend":"마스터 이, 우주 검사","event":"넥서스 나이트","store":"카드빈","region":"경기 성남시 분당구","date":"2026-12-16","players":13,"winner":"히하헤후호","runes":{"평정":6,"신체":6},"champion":"마스터 이, 연마","units":[["아크샨, 말썽쟁이",1],["이렐리아, 열성",2],["외로운 포로",3],["투기장 신참",3],["일등항해사",2],["바다 원숭이",2],["스텔라콘치기",2],["유물 사냥꾼",3]],"gears":[["존야의 모래시계",2],["수호 천사",2],["삼위일체",1]],"spells":[["준비 태세",3],["매혹",3],["반항",2],["일단 한 대 맞아",3],["퍽!",1],["규율",3],["어림없다",1]],"bf":["바위가 떨어지는 길","신의 버드나무 숲","촛불 성소"],"side":[["반항",1],["어림없다",1],["바람 장막",1],["일등항해사",1],["무장 해제 갈퀴",2],["적응형 기기",1],["아크샨, 말썽쟁이",1],["하얀불꽃 수호자",2]],"set":"스피릿포지드","note":{"style":"단독 전투 보너스를 살리는 표준형 마스터 이. 유닛·버프·보호의 균형이 좋다","pros":["유닛 18장에 버프와 카운터가 고르게 들어 기준 리스트로 삼기 좋다","매혹 3장으로 상대 방어 유닛을 옮겨 빈 전장을 정복하거나 단독 전투를 만든다","유물 사냥꾼 3장은 상대 주문 대상이 되지 않아 버프 투자처로 안전하다"],"cons":["준비 태세와 전설 보너스는 유닛이 혼자일 때만 최대가 된다. 배치를 흩어야 한다","광역 피해와 토큰 물량에는 단독 배치가 약점이 된다","선발 챔피언이 7코스트라 후반까지 끌고 가야 나온다"]}},
+{"no":3,"src":15418,"name":"템포 콤보 이렐리아","legend":"이렐리아, 칼날 무희","event":"넥서스 나이트","store":"T1 베이스캠프 강남점","region":"서울 서초구","date":"2026-12-14","players":32,"winner":"ICARUS","runes":{"평정":6,"혼돈":6},"champion":"이렐리아, 열성","units":[["피즈, 재간둥이",1],["벡스, 침울",1],["외로운 포로",3],["파도전환자",3],["적응형 기기",1],["스텔라콘치기",3]],"gears":[["수호 천사",2],["존야의 모래시계",2],["신속의 장화",3]],"spells":[["준비 태세",2],["반항",3],["매혹",1],["속임수 덱",2],["돌풍",1],["저항의 춤",3],["규율",3],["어림없다",1],["점멸",1],["바람을 타고",2],["처벌",1]],"bf":["가라앉은 사원","수행자의 오르막","타곤의 봉우리"],"side":[["매혹",1],["돌풍",1],["전량 회수",1],["점멸",1],["강압 흥정",1],["처벌",1],["휘릭휘릭",1],["무장 해제 갈퀴",1],["적응형 기기",1],["드레이븐, 대담무쌍",1]],"set":"스피릿포지드","note":{"style":"이렐리아 재준비 콤보로 한 턴에 여러 전장을 정복하는 템포 콤보. 32명 대회 우승 리스트","pros":["저항의 춤 3장이 이렐리아를 지정하면서 위력도 올려 전설·챔피언 효과를 함께 켠다","평균 코스트 2.15로 가볍고 신속의 장화·바람을 타고로 이동이 자유롭다","사이드보드가 공개되어 있어 매치업별 교체를 공부하기 좋다"],"cons":["이렐리아 의존도가 높다. 제거·스턴에 대비해 존야와 카운터를 손에 남겨야 한다","유닛이 12장뿐이라 정면 힘싸움은 피해야 한다","한 턴 계산이 복잡해 실수가 나기 쉽다"]}},
+{"no":2,"src":15238,"name":"공격형 드레이븐","legend":"드레이븐, 화려한 처형자","event":"넥서스 나이트","store":"티씨지아일랜드","region":null,"date":"2026-12-13","players":null,"winner":"토토로로토","runes":null,"champion":"드레이븐, 과시","units":[["카이사, 생존자",2],["다리우스, 트리파르",2],["보석 교란기",3],["극성 팬",3],["보물 사냥꾼",3],["녹서스의 기대주",3],["미노타우로스 검투사",2],["브린히르 썬더송",1],["강철의 선도자",3]],"gears":[["롱소드",2],["회전 도끼",1]],"spells":[["쪼개기",1],["광기의 피",1],["속임수 덱",3],["유성",2],["강압 흥정",2],["처벌",3],["휘릭휘릭",1],["발열 광선",1]],"bf":["자운 땅굴","타곤의 봉우리","힘의 넥서스"],"side":[["전량 회수",2],["절묘한 조준",2],["역경을 뚫고",1],["갑작스러운 폭풍",1],["최후의 의식",1],["발열 광선",1],["브린히르 썬더송",1],["심해의 괴수",1]],"set":"스피릿포지드","note":{"style":"싼 유닛과 장비로 초반부터 전투를 걸어 드로우를 이어 가는 빠른 드레이븐","pros":["보석 교란기·롱소드·쪼개기로 초반 전투를 이겨 전설 드로우를 일찍 켠다","미노타우로스 검투사가 유닛의 본진 복귀를 막아 상대 후퇴 수단을 묶는다","처벌 3·유성 2로 방어 유닛을 치우며 공격을 이어 간다"],"cons":["강철의 선도자·브린히르 등 고코스트도 섞여 있어 손패가 양극화될 수 있다","메인 발열 광선 1장은 내 롱소드·회전 도끼도 함께 파괴한다","룬 구성과 참가 인원은 원문에 없다"]}},
+{"no":1,"src":15087,"name":"장비·토큰 아지르","legend":"아지르, 사막의 황제","event":"넥서스 나이트","store":"데쿠데쿠","region":null,"date":"2026-12-12","players":12,"winner":"MVM Ponyo","runes":{"평정":6,"질서":6},"champion":"아지르, 초월체","units":[],"gears":[["도란의 방패",3],["전령의 눈",3],["야수화",3],["수호 천사",1],["신성한 전지가위",2],["B.F. 대검",3]],"spells":[["준비 태세",2],["반항",2],["규율",3],["사막의 부름",3],["안면 강타",1],["죽음의 마수",3],["인양",1],["약자 도륙",1],["숨겨진 칼날",3],["근위병",3],["일어나라!",2]],"bf":["트리파르 주둔지","전설의 전당","권좌"],"side":[["준비 태세",1],["매혹",2],["반항",1],["수호 천사",1],["안면 강타",1],["인양",1],["무장 해제 갈퀴",1],["바람 장막",2]],"set":"스피릿포지드","note":{"style":"장비를 깔아 모래 병사를 늘리는 장비·토큰 덱의 초기 리스트","pros":["장비 15장과 병사 생성 주문으로 매 턴 유닛이 늘어난다","아지르, 초월체가 다른 유닛과 자리를 바꾸며 장비를 옮겨 받는다","죽음의 마수 3장으로 병사를 큰 한 방과 드로우로 바꾼다"],"cons":["도구 제거(발열 광선·허용 손실)와 광역 피해에 취약한 점은 #013과 같다","선발 챔피언이 6코스트라 #013의 4코스트 군주보다 느리다","유닛이 토큰뿐이라 장비가 손에 안 잡히면 전개가 멈춘다"]}}
+];
+// 카드 이름: [에너지 코스트, [영역]]. 새 카드가 나오면 여기에 추가합니다.
+const INFO={"B.F. 대검":[4,["질서"]],"감시하는 보초":[2,["정신"]],"갑작스러운 폭풍":[3,["분노"]],"강압 흥정":[2,["혼돈"]],"강철의 선도자":[6,["분노"]],"고통의 대가":[3,["정신"]],"광기의 피":[1,["분노"]],"교활한 갑판원":[3,["혼돈"]],"규율":[2,["평정"]],"극성 팬":[2,["혼돈"]],"근위병":[3,["질서"]],"길들인 드래곤":[8,["질서"]],"꼬리 천 개 주시자":[7,["정신"]],"나보리 정찰병":[4,["평정"]],"녹서스의 기대주":[4,["분노"]],"다리우스, 트리파르":[5,["분노"]],"대미 장식":[1,["신체","질서"]],"도란의 방패":[1,["평정"]],"도전":[2,["신체"]],"돌풍":[1,["혼돈"]],"드레이븐, 과시":[5,["분노"]],"드레이븐, 대담무쌍":[6,["혼돈"]],"드레이븐, 화려한 처형자":[null,["분노","혼돈"]],"드롭보더":[4,["정신"]],"레이븐블룸 학생":[2,["정신"]],"렉사이, 침투자":[3,["분노"]],"렝가, 습격":[3,["분노"]],"로켓 세례":[4,["정신"]],"롱소드":[2,["분노"]],"루시안, 무자비":[3,["신체"]],"마법공학 광선":[1,["분노"]],"마비":[1,["정신"]],"마스터 이, 연마":[7,["신체"]],"마스터 이, 우주 검사":[null,["평정","신체"]],"맛있는 요정단":[7,["평정"]],"매혹":[1,["평정"]],"무장 해제 갈퀴":[3,["평정"]],"미끼 갈고리":[3,["질서"]],"바다 원숭이":[2,["신체"]],"바람 소리꾼":[2,["혼돈"]],"바람 장막":[3,["평정"]],"바람을 타고":[2,["혼돈"]],"반격":[2,["평정","신체"]],"반항":[1,["평정"]],"발열 광선":[5,["분노"]],"밤의 끝자락":[3,["혼돈"]],"벡스, 침울":[5,["혼돈"]],"보물 사냥꾼":[2,["혼돈"]],"보석 교란기":[2,["분노"]],"불꽃 풀무질":[1,["정신"]],"브린히르 썬더송":[6,["분노"]],"비전 이동":[3,["정신","혼돈"]],"뼈분쇄자":[3,["신체"]],"사막의 부름":[2,["평정"]],"삼위일체":[4,["신체"]],"설교하는 요들":[3,["정신"]],"세트, 두목":[4,["질서"]],"세트, 싸움꾼":[5,["신체"]],"세트, 우두머리":[null,["신체","질서"]],"소매치기":[3,["정신"]],"속임수 덱":[1,["혼돈"]],"수호 천사":[2,["평정"]],"숨겨진 칼날":[2,["질서"]],"슈렐리아의 진혼곡":[4,["평정","정신"]],"스테락의 도전":[3,["평정"]],"스텔라콘치기":[4,["평정"]],"시간 왜곡":[10,["정신"]],"시간선 뒤집기":[3,["혼돈"]],"시계태엽 지킴이":[2,["평정"]],"신성한 전지가위":[2,["질서"]],"신속의 장화":[3,["혼돈"]],"심해의 괴수":[7,["혼돈"]],"아지르, 군주":[4,["질서"]],"아지르, 사막의 황제":[null,["평정","질서"]],"아지르, 초월체":[6,["평정"]],"아크샨, 말썽쟁이":[4,["신체"]],"아펠리오스, 고귀":[4,["평정"]],"안면 강타":[2,["질서"]],"애니, 고집불통":[4,["혼돈"]],"애니, 어둠의 아이":[null,["분노","혼돈"]],"야수화":[2,["평정"]],"약자 도륙":[2,["질서"]],"약탈자 포로":[2,["정신"]],"어림없다":[2,["평정"]],"역경을 뚫고":[2,["분노"]],"연막탄":[2,["정신"]],"열정적인 수습생":[3,["정신"]],"영광의 부름":[3,["질서"]],"예지의 가면":[2,["평정"]],"오른, 거산의 화염":[null,["평정","정신"]],"오른, 대장장이":[5,["평정"]],"외로운 포로":[2,["평정"]],"요정용":[7,["신체"]],"워모그의 갑옷":[1,["신체"]],"유령 부인":[4,["질서"]],"유물 사냥꾼":[6,["신체"]],"유성":[2,["분노"]],"응수":[2,["신체","질서"]],"이렐리아, 열성":[5,["평정"]],"이렐리아, 칼날 무희":[null,["평정","혼돈"]],"이름 없는 영웅":[2,["질서"]],"이즈리얼, 무모한 탐험가":[null,["정신","혼돈"]],"이즈리얼, 신동":[3,["혼돈"]],"이케시아 폭우":[7,["분노","정신"]],"인양":[2,["질서"]],"일단 한 대 맞아":[1,["신체"]],"일등항해사":[3,["신체"]],"일어나라!":[6,["평정","질서"]],"잭스, 무기의 달인":[null,["평정","신체"]],"잭스, 추종 불허":[5,["평정"]],"저항의 춤":[1,["평정","혼돈"]],"적응형 기기":[4,["평정"]],"전량 회수":[1,["혼돈"]],"전령의 눈":[1,["질서"]],"절묘한 조준":[2,["분노"]],"점멸":[2,["혼돈"]],"정령 부름":[3,["정신"]],"정면 승부":[2,["신체"]],"정비 팀":[3,["정신"]],"정신 분쇄자":[7,["혼돈"]],"존야의 모래시계":[2,["평정"]],"죽음의 마수":[2,["질서"]],"준비 태세":[1,["평정"]],"집중의 문장":[0,["평정"]],"쪼개기":[1,["분노"]],"차가운 손길":[2,["정신"]],"처벌":[2,["혼돈"]],"천 갑옷":[1,["정신"]],"최후의 의식":[3,["혼돈"]],"카이사, 공허의 딸":[null,["분노","정신"]],"카이사, 생존자":[4,["분노"]],"클라우드필드의 시트리아":[2,["신체"]],"킨코우 수도승":[4,["신체"]],"타짜":[3,["정신"]],"투기장 술집":[3,["신체"]],"투기장 신참":[2,["신체"]],"특이점":[6,["정신"]],"파괴 공작":[1,["신체"]],"파도전환자":[2,["혼돈"]],"퍽!":[2,["평정"]],"포로 간식":[1,["평정"]],"포탄 세례":[2,["신체"]],"피오라, 결투의 대가":[null,["신체","질서"]],"피오라, 비교 불가":[3,["신체"]],"피오라, 승리자":[4,["질서"]],"피즈, 재간둥이":[3,["혼돈"]],"하얀불꽃 수호자":[8,["평정"]],"행상인":[2,["혼돈"]],"허용 손실":[1,["혼돈"]],"회전 도끼":[2,["분노","혼돈"]],"후퇴":[1,["정신"]],"휘릭휘릭":[2,["혼돈"]],"미노타우로스 검투사":[5,["분노"]],"피오라, 자격 있는 자":[3,["질서"]]};
+// 덱리스트 없이 결과만 알려진 우승 소식. 새 소식은 맨 위에 한 줄로 추가합니다.
+const NEWS=[
+/*NEW_NEWS_HERE*/
+{"date":"2026-12-24","store":"세컨드루트","event":"넥서스 나이트","players":10,"winner":"OFF HI","champ":"마스터 이","from":"X @secondroute_tcg","url":"https://x.com/secondroute_tcg/status/2136080207857811747"},
+{"date":"2026-12-23","store":"꾸러기 카드샵","event":"넥서스 나이트","players":16,"winner":"GYUWON","champ":"이렐리아","from":"X @kkureogi13","url":"https://x.com/kkureogi13/status/2136048823856472556"},
+{"date":"2026-12-23","store":"꾸러기 카드샵","event":"넥서스 나이트","players":16,"winner":"SYEONG","champ":"아지르","from":"X @kkureogi13","url":"https://x.com/kkureogi13/status/2136048823856472556"},
+{"date":"2026-12-23","store":"카드빈","event":"넥서스 나이트","players":13,"winner":"히하헤후호","champ":"마스터 이","from":"X @cardbean1","url":"https://x.com/cardbean1/status/2135729489531572363"},
+{"date":"2026-12-22","store":"강동 카드타운","event":"넥서스 나이트","players":14,"winner":null,"champ":"드레이븐","from":"X 참가자 후기","url":"https://x.com/2021_12_20/status/2135592701131431994"},
+{"date":"2026-12-22","store":"강동 카드타운","event":"넥서스 나이트","players":14,"winner":null,"champ":"마스터 이","from":"X 참가자 후기","url":"https://x.com/2021_12_20/status/2135592701131431994"},
+{"date":"2026-12-22","store":"카드스타","event":"넥서스 나이트","players":8,"winner":"버터감자구이","champ":"마스터 이","from":"X @Cardstar2026","url":"https://x.com/Cardstar2026/status/2135353538473763242"},
+{"date":"2026-12-20","store":"티씨지아일랜드","event":"넥서스 나이트","players":2,"winner":"토토로로토","champ":"드레이븐","from":"X @tcgisland","url":"https://x.com/tcgisland/status/2134533489546670111"},
+{"date":"2026-12-18","store":"트레이너스","event":"넥서스 나이트","players":11,"winner":"김서버","champ":"이렐리아","from":"X @trainers_card","url":"https://x.com/trainers_card/status/2133923700483227782"},
+{"date":"2026-12-16","store":"꾸러기 카드샵","event":"넥서스 나이트","players":16,"winner":"친절한복자씌","champ":"아지르","from":"X @kkureogi13","url":"https://x.com/kkureogi13/status/2133197251841503366"},
+{"date":"2026-12-09","store":"카드빈","event":"넥서스 나이트","players":6,"winner":"김도학","champ":"미스 포츈","from":"X @cardbean1","url":"https://x.com/cardbean1"}
+];
+// 카드 이름: 라이엇 공식 카드 갤러리(한국어판) 이미지 파일 이름. 끝의 L은 가로 카드(전장). 이름을 누르면 공식 이미지가 새 창으로 열립니다.
+const IMG={"B.F. 대검":"f66a531fd29a5520bb04774062bfbd3be7c552d4","가라앉은 사원":"64c80de723d60c2bbd1c971bdb86bc03ee867072L","감시하는 보초":"ce1e69f817aa1f49d83147e8171f2d4e3bb3e08e","갑작스러운 폭풍":"3e67a14db76b008ef79201f60255644b2c51b753","강압 흥정":"77d6eb04e258131423be3e4bf5da18f033bc59df","강철의 선도자":"6683f5afa2189f6a9e8e3af2584a3a7c48fe8bbe","고통의 대가":"8c8103e590be7e51be64867e9c0bd9cb366a417a","공허의 문":"e2a947a0100eeaabfdbf794898e704d57e705fdc","광기의 피":"fa33cc91c5ed548cfcc1b53c1e41e0811c39b825","교활한 갑판원":"a8bdd4262f7ef27406115086e76c2974d67dc537","권좌":"8a1e8db583dff5a10afea38db97879335735be79L","규율":"6f1724188e1a18f1a24f86e6d9713a289f341136","극성 팬":"adc63a5cfb35e8e381bea2afd38ef917c6382de9","근위병":"deb0c8cb2d982e2e74c6a04ab276bb39bcc1f440","길들인 드래곤":"9c6db8f8272b01cafa56a1ea4173e56b4e411a90","꼬리 천 개 주시자":"13a4d3c43d1301153c5470f49dc6a61d4faab1e5","나보리 정찰병":"0a8ad578498e9ef94415f3fa05aa0cab974aaef3","녹서스의 기대주":"6d1e7e949ce60ef246325293ad0f34bbdf4f71f1","다리우스, 트리파르":"f5eb09418a9fb3b6add8205704cb45629efc2a67","대미 장식":"58c0a48a3c67efbcc95e155573a1f5f2effc33a0","도란의 방패":"8f610249a77e253f3621b4eff16fb88bf9cba4c4","도전":"b9b228e665c1cc033761f78f893a1a76c1dfe74a","돌풍":"916221b52becdd8693d641de15bf70bb653cbf59","드레이븐, 과시":"b15126cb1f7d6dc048bc03e1856aec3823ddb2b5","드레이븐, 대담무쌍":"399ec631eea1ed357c10f63d3dee545517cd2c8e","드레이븐, 화려한 처형자":"06f01733f32f617e926c1454c4fdc60ca4c808d3","드롭보더":"675c99058d76776fd38c3175fdbe05332fb9c523","레이븐블룸 예술학교":"cc914fd497f2fb58489b0008b65312825aa1621fL","레이븐블룸 학생":"5f9aae950f00c2e8462e4006cbf442259ff71a4d","렉사이, 침투자":"2da4b42c511ec7c6a61c06f86cd84beada1065f0","렝가, 습격":"ec53ad50424d20a2db595d10580a834e94b64227","로켓 세례":"32890fb1ae2224cedcfc3496630cc9bf3ed48b80","롱소드":"b26435538de1bbe40e48d21ddddd3a5eee1e1b47","루시안, 무자비":"aadc18e1c832219d98e0cad3ee8781bdb6243a19","마라이 첨탑":"cbdf7ee11d1d67309032063e624194bd87e635dbL","마법공학 광선":"bd89bbcd992c099b3fa9b8912bf5d13275721ec4","마비":"40664b5f6d5d4dd701f36faa5c29119854f30a23","마스터 이, 연마":"2766836ba9052d71f8538cde35a7b721d23507e7","마스터 이, 우주 검사":"23d01a0635846eda4a042d2f80b02a38c61a2ce2","맛있는 요정단":"e58806be40762914ebac9c9ec68dbe5cac1d56a4","매혹":"e4583c65da7d16ac9b538d0fa46593dbe58d13a8","무장 해제 갈퀴":"2a60edf9312aecfc00f038d57fbd391a8842baf2","미끼 갈고리":"b744cde4f9cb42a46a3bcfe1c4503aa87a661671","미노타우로스 검투사":"75761cef659eda0cd44fe8b2107a39fbf8bb1f2e","바다 원숭이":"bc177e55df4bcb16657aa69569644a055e9292f1","바람 소리꾼":"7bd0bffcd830d864cd3b27ebee379acd07ad777b","바람 장막":"cf494ad2becc6a7fe8b2230fd09f8cbbce0ab516","바람을 타고":"2f8bfd9823004d417ea2dc57b84aaf480c8e3159","바위가 떨어지는 길":"31e298d61a4362c041c8ffc007b0d40eef50b240L","반격":"b2ed19c28acfa87b79c1dbd61ede4c8b60a93356","반항":"273f74872aa9088320406e59908561a8d4142cea","발열 광선":"554e7d9e5c5f66477288046cdb3cb9ac156d3fe9","밤의 끝자락":"03087dc5443eb2d576996ba5c30931b3c984502e","벡스, 침울":"b0508e9ac2dc4226ea5c5186bd91625f66f2f08a","보물 궤짝":"b97646da6c35cd5b30317ecb6b620344cbd11c31L","보물 사냥꾼":"0d23329de0359002a30db994ceda0ace194256e1","보석 교란기":"38aa956541f7a01ff32a85ae028849251f174d71","불꽃 풀무질":"63fc3489bb7a8d111c24a143cea78f4806ebd7ba","브린히르 썬더송":"80ec412b55c64e169f26c5eecb7caaeb822f1d69","비전 이동":"495d5da40faa5deef55d089753045acb6131eb96","뼈분쇄자":"f36f247236e4e91933c36e890498e5154b3682e9","사막의 부름":"3dd7bc504091f2b9c2053fb4af7c8b029e93d8bc","삼위일체":"382bc1d7f68df9709caf47c63c6a0e5c4ba95dcc","설교하는 요들":"2699a8dab865c2ddb9ef38e506f6c7722206ce2f","세트, 두목":"71ed9aa0a17541bbb97c881ce9eac3677f6876c9","세트, 싸움꾼":"432426cebfcff51c5e4b3191c2bc314feba09313","세트, 우두머리":"cfa77ec8ce04edff3d0dcc9126e4430296e8d240","소매치기":"e3f2f5d1057f6a3193609b0b12783a92e0822a60","속임수 덱":"aea0132f3a98612b24b3b973296f1542db720e99","수행자의 오르막":"60d2d5600dcf48e0b527e8c444effa5125dd7fe9","수호 천사":"9b1d7497e1fb71fb15f374701948bab2b6edcaed","숨겨진 칼날":"60ff00466f04882b7771411fdd56d0d1f1796efe","슈렐리아의 진혼곡":"7ea73143a1233867eebbf3766ae641fe59ad8856","스테락의 도전":"bb5e583fea6448668d0b3b4df083fb1084f8d1a4","스텔라콘치기":"ae457ae0647ca330023f75cd2de0a5380eeb8e62","시간 왜곡":"01ba8f34b425b9b86ebab318e0baed03d7f8243e","시간선 뒤집기":"22ef90230226264b231e350cb29a70cb7153ac88","시계태엽 지킴이":"db22a079b7c84f3b14971a175f109e94179a0ad5","신성한 전지가위":"7613d2d6c448b34eacd92c9ddaf9c4fc9e04a188","신속의 장화":"c76180cfacafa7b33fc258e677c1bf27ad2d1bcc","신의 버드나무 숲":"bdd2030015c76ea1cd58eb52fe7a8f822035997e","심해의 괴수":"509c34fb90faaf9b5c0ddc0793e565788a17c8be","썩은 아귀 둥지":"062c29cdf49393674223dfdfb1c6a9792a17bcbe","아지르, 군주":"f07b59912d31aa71b56c7f993d4f8cc382767941","아지르, 사막의 황제":"e632c5ee6a7cf2e2bdc8bdde39b81f2900e12599","아지르, 초월체":"31eea486d735b51b67640d493426d52898086592","아크샨, 말썽쟁이":"5fc627ab7d636a443adbe5d62280c1e800a45ae7","아펠리오스, 고귀":"478aea56670db5e0d14eb83cf166b555cfb8504b","안면 강타":"468464992de42446c4461db9d508d32a7c090577","애니, 고집불통":"b91353bdb93aad6ce221172e15de0d1b138f8c57","애니, 어둠의 아이":"05b50a7d54badaa7c435750d469fc769a2c2e895","야수화":"589944105380d03608ca823269433ce071eb4aa7","약자 도륙":"48811b60c4ae45d2b39734d7193e3a297f1df7db","약탈자 포로":"ce6679448dedaea2644862517a14bb5cbafcc463","어림없다":"413624bf4013edf766a18d002c13d391d16d49d8","역경을 뚫고":"02ccf15bec107a6d92901c8fac94a8b72b1f2ab2","연막탄":"7c8006210ca49000198d539073a19847845dbc99","열정적인 수습생":"b2c974cf5bdcff96442d50a9cf82491cd6903338","영광의 부름":"f24f8746967f3b4522a0bfae615b435503296302","예지의 가면":"e4ff8229d24933a3a74fe5498fb7fdfda56bd0db","오른, 거산의 화염":"af1eacafa843c0847db000cfb2e19e176c235331","오른, 대장장이":"6c0b69385085bbbc92e5d231b2014b4d03bb7795","외로운 포로":"8882d190ad012f2dc2540266a3bfd2b8735c6a7f","요새화 진형":"c854e018b79095ca5d9d2e8994cc1a99bbc20f59","요정용":"a8dfaf687fdb18d3326deeb0c79057e05fcf7db0","워모그의 갑옷":"adc5aa5720aa8f5f9cae92aabe327005ba868f09","유령 부인":"7d65f80e66001d20bb38391a49319ff2d6b5ca74","유물 사냥꾼":"4a18d80ec6abef4b9d9c842fd32a25537edacf90","유성":"74b7074d7cf2f1847b7811cfaecec624f685a2cc","응수":"540f1300044c818c1427542053e1a8fda4045fab","이렐리아, 열성":"29848467dc1d2913cc2c6f849c4d3b28d19618ed","이렐리아, 칼날 무희":"70ceafe5e96013de0285ea7c4768721cbc090cb4","이름 없는 영웅":"e49a78c0a545b64d164a584824199cba3bf5d072","이즈리얼, 무모한 탐험가":"83e0d2a779e192d107d36f160e896f8a21a46725","이즈리얼, 신동":"278657771bfa3d8bf31a1da7fada67f75ae4cf04","이케시아 폭우":"02b8a4f0da0fe8b55fceed6ddb6267cc97c3f077","인양":"38fd6584c746362e7931612007430dd0ead182e3","일단 한 대 맞아":"97fc780aba4d162c79f0af4313feffb8dab03191","일등항해사":"f1adb290297fbe9ebf329179b9cb144f1eaa5e00","일어나라!":"43d6522af33d6a9ea7fc989935ca7b0f0683f714","자운 땅굴":"80173a1451eb88703e639b14adbe2da06ef13c27","잭스, 무기의 달인":"a9b3e29a222e0ad9949b5350e47118d4ad4b7348","잭스, 추종 불허":"81504193406431858df9fa39e4768cccfd89e1f3","저항의 춤":"99b63dbb8da4fa862730a7109dc88eeb83c07986","적응형 기기":"26e34c3e0a4bc62c595c8d2bdf827068533a7c20","전량 회수":"6bd8bc08b4fe1ff1bceccce399f51c011719473c","전령의 눈":"a89fa04d529c1e406155c2a601012a6dde51bca0","전설의 전당":"b4cc2e01c2d239465bfdf5e57eb65dace34282cbL","절묘한 조준":"4b839d02cc7f02b6d7d9c36e5af2ee2c31a7cdd2","점멸":"d145cd6940b0e9c17e0625918e77eebd0807b8f2","정령 부름":"6e974ac270aa8b5bc0f2b7ba254e8d1077ab2119","정면 승부":"d45cd3de5d150218f5db8c071fa36a981ca0c36c","정비 팀":"546b1905d1c503f701c59935fe0b9b380cffe6be","정신 분쇄자":"041cbcd8884a0affffb2967f6f501e2fca3f5036","존야의 모래시계":"4cefe633e322db60fcfc746b27bbedcd5e2b9dae","죽음의 마수":"ccda61455f659bbd25c3506a9c163e4783c8773d","준비 태세":"165bbe8772b1313ce1b7a5c404004d7619eb98bd","집중의 문장":"567709a89b4e48663b237d86bc1a43f3cfb85f66","쪼개기":"21e8ec87f46032da98a5b20347008e76cea4b8db","차가운 손길":"30ab8c887fdb1bbbb66cc399ef13ecd6919ee88d","처벌":"54608b7c8e48d0003ee7d8cb5fc7673872f48af0","천 갑옷":"49f617d5921d526413592886c85ab42a5d6c9e2b","촛불 성소":"54f5bf00918ba20f52a12e71341b519d09276d1b","최후의 의식":"9c2aab5616de09920a7fda8d33452bcedd749a40","카이사, 공허의 딸":"0c0652213015f6b1243caa93c365a26e100c54b2","카이사, 생존자":"d2d817dd78f0c1353ca70c6d4bdd4d1f3d9862f0","클라우드필드의 시트리아":"f59a8586f88800c3eacbf44969d16e5340074a62","킨코우 수도승":"9d2d9b0f95032bf4240e3e6d30c7754d349125bd","타곤의 봉우리":"c75744a2f977227055422f967e758dd34aebf444","타짜":"f17de87c303218d2490dbb309c190093c346a501","투기장 술집":"8208934df5b733ae3ff1d69e592f866dc609c493","투기장 신참":"a57077dae2bd114f3d23ba5a2640f336beb1370e","투기장의 최고봉":"d42a1112f9fa90e2f3a66ccd1193a4ca0f4c7414","트리파르 주둔지":"a91082f803e0aa0603bbed941973d233e37ed315","특이점":"40dd07e0dc762a240e4ea23b6014ae3b4f516f33","파괴 공작":"ce4cb476414bd45012d3fd68380548723a5d38f4","파도전환자":"f489608f9aba910bcd00d88b43b66cd70c80ceb3","퍽!":"aebd591d8413018ee18b7a8eb5413f7a079a1440","포로 간식":"ce1c9e69b50b205a8b7a1736476e2048efdda737","포로 뭉치 대장간":"856aa5f21dead81968358358de8c5910afdf317eL","포탄 세례":"70160d68bc720d3f30c0d831db9f8be42173eb7e","폭풍의 인장":"9867a6e9f0ea01e44b208f53e08e22e5622095dd","피오라, 결투의 대가":"40ba945805ec019e99f45865821423b876114f06","피오라, 비교 불가":"6e331017746135738124417534c1753871f2f697","피오라, 승리자":"d503f558b98a12976421252ee8c6103d78953a5d","피오라, 자격 있는 자":"dc20e3310ebbef24bbc2938fbfd8a18e08843a39","피즈, 재간둥이":"3586a0fd2917a86443260ab7b4763780c9313ce4","하얀불꽃 수호자":"db0d99f7a228ef73308477c4c928162bf6115193","행상인":"e6579392a190ef8db0df4596e48ebb43d3958300","허용 손실":"a50f0259802adab7a3e8c9772252b29cd70647ce","회전 도끼":"e6989fcf7b06a2dc0a073ede936166ca656d4935","후퇴":"98e4fe9177c0e52e85086b56bfecff50a2da9687","휘릭휘릭":"7645afadf64f106afdca09d3ebab7f65d0ed2eff","히라나 수도원":"f54b7a3da3ebdfc1a88d53d543fff80a0bcc4641","힘의 넥서스":"01b3d6d7532814c0ed7a517179aceb412ed5c162L"};
+const imgUrl=n=>IMG[n]?"https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/"+IMG[n].slice(0,40)+(IMG[n].length>40?"-2079x1488":"-1488x2079")+".png?accountingTag=RB&fm=webp&w=900":null;
+const cardLink=n=>{const u=imgUrl(n);return u?`<a class="card" href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`:esc(n)};
+const DOMAIN={"분노":"#d9453b","평정":"#2f9e6b","정신":"#2f7fd6","신체":"#e08a1e","혼돈":"#8b4fd1","질서":"#c9a51a"};
+const KIND=[["units","유닛","#4a7fd6"],["gears","도구","#d6912f"],["spells","주문","#9a5bd0"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const champOf=d=>d.legend.split(",")[0].trim();
+const md=s=>{const[,m,d]=s.split("-");return +m+"."+ +d};
+const sum=a=>a.reduce((n,c)=>n+c[1],0);
+const srcUrl=d=>"https://gall.dcinside.com/mgallery/board/view/?id=riftbound&no="+d.src;
+DECKS.sort((a,b)=>b.date.localeCompare(a.date)||b.no-a.no);
+const state={q:"",champ:"",store:""};
+
+function tally(keyFn){const m=new Map();DECKS.forEach(d=>{const k=keyFn(d);m.set(k,(m.get(k)||0)+1)});return[...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"ko"))}
+
+function chips(el,items,key){
+  el.innerHTML=[["","전체",DECKS.length],...items.map(([k,n])=>[k,k,n])].map(([k,t,n])=>
+    `<button class="chip" type="button" data-k="${esc(k)}" aria-pressed="${state[key]===k}">${esc(t)}<i class="num">${n}</i></button>`).join("");
+  el.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;state[key]=b.dataset.k;chips(el,items,key);renderList()};
+}
+
+const doms=d=>(INFO[d.legend]||[null,d.runes?Object.keys(d.runes):[]])[1];
+const costOf=n=>INFO[n]&&INFO[n][0]!=null?INFO[n][0]:null;
+function dots(d){const a=doms(d);return a.length?`<span class="dots" title="${esc(a.join(" · "))}">${a.map(k=>`<span class="dot" style="background:${DOMAIN[k]||"#888"}"></span>`).join("")}</span>`:""}
+function crest(d){const a=doms(d),c1=DOMAIN[a[0]]||"#777",c2=DOMAIN[a[1]||a[0]]||"#555";
+  return `<svg class="crest" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 2 39 11v16c0 8-7 13-17 15V2z" fill="${c2}"/><path d="M22 2 5 11v16c0 8 7 13 17 15V2z" fill="${c1}"/><path d="M22 2 39 11v16c0 8-7 13-17 15C12 40 5 35 5 27V11z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/><text x="22" y="29" text-anchor="middle">${esc(champOf(d)[0])}</text></svg>`}
+function mainCards(d){return[[d.champion,1],...KIND.flatMap(([k])=>d[k])]}
+function avgCost(d){let s=0,n=0;mainCards(d).forEach(([nm,c])=>{const e=costOf(nm);if(e!=null){s+=e*c;n+=c}});return{avg:n?s/n:null,n,total:mainCards(d).reduce((x,c)=>x+c[1],0)}}
+function curve(d){const b=Array(8).fill(0);mainCards(d).forEach(([nm,c])=>{const e=costOf(nm);if(e!=null)b[Math.min(e,7)]+=c});const mx=Math.max(...b,1),a=avgCost(d);
+  return `<div><p class="sub-h">에너지 코스트 커브 · 평균 ${a.avg.toFixed(2)}${a.n<a.total?` (${a.n}/${a.total}장 확인)`:""}</p><div class="curve" role="img" aria-label="코스트별 장수">${b.map((v,i)=>`<div><em class="num">${v||""}</em><i class="${v?"":"zero"}" style="height:${v?v/mx*70:3}%"></i><small class="num">${i===7?"7+":i}</small></div>`).join("")}</div></div>`}
+
+function cardList(title,arr){
+  if(!arr||!arr.length)return"";
+  return `<div class="cards"><h3>${title} · ${sum(arr)}장</h3><ul>${arr.map(([n,c])=>{const e=costOf(n),dm=INFO[n]?INFO[n][1]:[];return `<li><span>${e!=null?`<em class="cost num" style="background:${dm.length>1?`linear-gradient(135deg,${DOMAIN[dm[0]]} 50%,${DOMAIN[dm[1]]} 50%)`:DOMAIN[dm[0]]||"#888"}">${e}</em>`:""}${cardLink(n)}</span><b class="num">×${c}</b></li>`}).join("")}</ul></div>`;
+}
+
+function deckHtml(d){
+  const total=KIND.reduce((n,[k])=>n+sum(d[k]),0);
+  const split=KIND.map(([k,,col])=>`<span style="width:${sum(d[k])/total*100}%;background:${col}"></span>`).join("");
+  const leg=KIND.map(([k,t,col])=>`<span><i style="background:${col}"></i>${t} ${sum(d[k])}</span>`).join("");
+  const label=d.name!==champOf(d)?`<span class="tag">${esc(d.name.replace(champOf(d),"").trim())}</span>`:"";
+  return `<details class="deck"><summary>
+    ${crest(d)}<span class="who">${esc(champOf(d))}${label}</span>
+    <span class="date num">${md(d.date)}</span>
+    <span class="meta"><span>${esc(d.store)}</span><span>${esc(d.winner)}</span>${d.players?`<span class="num">${d.players}명</span>`:""}<span>#${String(d.no).padStart(3,"0")}</span></span>
+  </summary><div class="body">
+    ${d.note?`<section class="study"><p>${esc(d.note.style)}</p><div><h3>장점</h3><ul>${d.note.pros.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><h3>주의할 점</h3><ul>${d.note.cons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><small>덱 구성과 카드 효과를 보고 정리한 참고용 분석입니다. 우승자의 해설이 아닙니다.</small></section>`:""}
+    <dl class="facts">
+      <div><dt>전설</dt><dd>${cardLink(d.legend)}</dd></div>
+      <div><dt>선발 챔피언</dt><dd>${cardLink(d.champion)}</dd></div>
+      <div><dt>대회</dt><dd>${esc(d.event)}${d.players?` · ${d.players}명`:""}</dd></div>
+      <div><dt>매장</dt><dd>${esc(d.store)}${d.region?` (${esc(d.region)})`:""}</dd></div>
+      <div><dt>우승자</dt><dd>${esc(d.winner)}</dd></div>
+      <div><dt>룬</dt><dd>${d.runes?Object.entries(d.runes).map(([k,v])=>`<span class="dot" style="background:${DOMAIN[k]||"#888"}"></span> ${esc(k)} ${v}`).join(" · "):doms(d).map(k=>`<span class="dot" style="background:${DOMAIN[k]||"#888"}"></span> ${esc(k)}`).join(" · ")+" (장수는 원문에 없음)"}</dd></div>
+    </dl>
+    <p class="tip">카드 이름을 누르면 공식 한글 카드 이미지가 새 창으로 열립니다.</p>
+    ${curve(d)}
+    <div><div class="split" role="img" aria-label="메인 덱 구성">${split}</div><div class="legend">${leg}</div></div>
+    ${KIND.map(([k,t])=>cardList(t,d[k])).join("")}
+    ${d.bf?`<div class="cards"><h3>전장</h3><ul>${d.bf.map(b=>`<li><span>${cardLink(b)}</span></li>`).join("")}</ul></div>`:""}
+    ${d.side?cardList("사이드보드",d.side):`<p class="src">사이드보드는 원문에 없습니다.</p>`}
+    <a class="src" href="${srcUrl(d)}" target="_blank" rel="noopener">원문 글 보기 (${esc(d.set)} 국내 우승덱 #${String(d.no).padStart(3,"0")})</a>
+  </div></details>`;
+}
+
+function hay(d){return[d.legend,d.name,d.champion,d.store,d.region||"",d.winner,d.event,...KIND.flatMap(([k])=>d[k].map(c=>c[0])),...(d.side||[]).map(c=>c[0]),...(d.bf||[])].join(" ").toLowerCase()}
+
+function renderList(){
+  const q=state.q.trim().toLowerCase();
+  const rows=DECKS.filter(d=>(!state.champ||champOf(d)===state.champ)&&(!state.store||d.store===state.store)&&(!q||hay(d).includes(q)));
+  $("count").textContent=rows.length===DECKS.length?`우승 덱 ${rows.length}개 · 최근 대회 순`:`${DECKS.length}개 중 ${rows.length}개`;
+  $("list").innerHTML=rows.length?rows.map(deckHtml).join(""):`<p class="empty">조건에 맞는 덱이 없습니다. 검색어나 필터를 지워 보세요.</p>`;
+}
+
+function bars(el,rows,max,fmt){
+  el.innerHTML=rows.map(r=>`<div class="bar"><span class="nm" title="${esc(r.name)}">${esc(r.name)}</span><span class="track">${r.recent!=null?`<span class="fill" style="width:${r.recent/max*100}%"></span><span class="fill old" style="width:${(r.n-r.recent)/max*100}%"></span>`:`<span class="fill" style="width:${r.n/max*100}%;border-radius:6px"></span>`}</span><span class="v num">${fmt(r)}</span></div>`).join("")||`<p class="empty">자료가 없습니다.</p>`;
+}
+
+function cardStats(pick,top){
+  const m=new Map();
+  DECKS.forEach(d=>(pick(d)||[]).forEach(([n,c])=>{const r=m.get(n)||{name:n,n:0,copies:0};r.n++;r.copies+=c;m.set(n,r)}));
+  return[...m.values()].sort((a,b)=>b.n-a.n||b.copies-a.copies).slice(0,top);
+}
+
+function renderTrend(){
+  const latest=DECKS[0].date,cut=new Date(new Date(latest)-6*864e5).toISOString().slice(0,10);
+  const cm=new Map();
+  DECKS.forEach(d=>{const k=champOf(d),r=cm.get(k)||{name:k,n:0,recent:0};r.n++;if(d.date>=cut)r.recent++;cm.set(k,r)});
+  const cr=[...cm.values()].sort((a,b)=>b.n-a.n||b.recent-a.recent);
+  bars($("tr-champ"),cr,cr[0].n,r=>r.n+"회");
+  const am=new Map();DECKS.forEach(d=>{const a=avgCost(d).avg;if(a==null)return;const k=champOf(d),r=am.get(k)||{name:k,s:0,c:0};r.s+=a;r.c++;am.set(k,r)});
+  const ar=[...am.values()].map(r=>({name:r.name,n:r.s/r.c})).sort((a,b)=>b.n-a.n);
+  bars($("tr-cost"),ar,Math.max(...ar.map(r=>r.n)),r=>r.n.toFixed(2));
+  const days=[];for(let t=new Date(DECKS[DECKS.length-1].date);t<=new Date(latest);t=new Date(+t+864e5))days.push(t.toISOString().slice(0,10));
+  const show=days.slice(-14),dn=show.map(x=>DECKS.filter(d=>d.date===x).length),dm=Math.max(...dn,1);
+  $("tr-days").innerHTML=show.map((x,i)=>`<div class="day"><em class="num">${dn[i]||""}</em><div class="col${dn[i]?"":" zero"}" style="height:${dn[i]?dn[i]/dm*70:3}%"></div><small class="num">${i===0||x.endsWith("-01")?md(x):+x.slice(8)}</small></div>`).join("");
+  const mc=cardStats(d=>KIND.flatMap(([k])=>d[k]),15);
+  bars($("tr-cards"),mc,DECKS.length,r=>`${r.n}덱 (${(r.copies/r.n).toFixed(1)})`);
+  const withSide=DECKS.filter(d=>d.side).length,sc=cardStats(d=>d.side,10);
+  bars($("tr-side"),sc,withSide,r=>`${r.n}덱`);
+  const rm=new Map();let withR=0;
+  DECKS.forEach(d=>{const a=doms(d);if(!a.length)return;withR++;a.forEach(k=>rm.set(k,(rm.get(k)||0)+1))});
+  bars($("tr-runes"),[...rm].map(([name,n])=>({name,n})).sort((a,b)=>b.n-a.n),withR,r=>`${r.n}덱`);
+  const bm=new Map();let withB=0;
+  DECKS.forEach(d=>{if(!d.bf)return;withB++;d.bf.forEach(k=>bm.set(k,(bm.get(k)||0)+1))});
+  bars($("tr-bf"),[...bm].map(([name,n])=>({name,n})).sort((a,b)=>b.n-a.n).slice(0,10),withB,r=>`${r.n}회`);
+}
+
+function renderNews(){
+  const rows=[...NEWS].sort((a,b)=>b.date.localeCompare(a.date));
+  const from=DECKS[DECKS.length-1].date,am=new Map();
+  DECKS.forEach(d=>{const k=champOf(d),r=am.get(k)||{name:k,n:0,recent:0};r.n++;r.recent++;am.set(k,r)});
+  NEWS.filter(n=>n.date>=from&&!DECKS.some(d=>d.date===n.date&&d.store===n.store&&champOf(d)===n.champ)).forEach(n=>{const r=am.get(n.champ)||{name:n.champ,n:0,recent:0};r.n++;am.set(n.champ,r)});
+  const ar=[...am.values()].sort((a,b)=>b.n-a.n||b.recent-a.recent);
+  bars($("tr-all"),ar,ar[0].n,r=>r.n+"회");
+  $("tr-news").innerHTML=rows.length?`<ul class="news">${rows.map(n=>`<li><b>${esc(n.champ)}</b> · ${esc(n.store)} ${esc(n.event||"")}${n.players?` (${n.players}명)`:""}<small class="num">${md(n.date)} · 우승 ${esc(n.winner||"미상")} · <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.from)}</a></small></li>`).join("")}</ul>`:`<p class="empty">아직 모은 소식이 없습니다.</p>`;
+}
+function route(){
+  const v=location.hash==="#trend"?"trend":"decks";
+  $("view-decks").hidden=v!=="decks";$("view-trend").hidden=v!=="trend";
+  $("tab-decks").toggleAttribute("aria-current",v==="decks");$("tab-trend").toggleAttribute("aria-current",v==="trend");
+  if(v==="decks")$("tab-decks").setAttribute("aria-current","page");else $("tab-trend").setAttribute("aria-current","page");
+}
+
+const champs=tally(champOf),stores=tally(d=>d.store),last=DECKS[0];
+$("updated").textContent=md(last.date)+" 대회까지";
+$("t-decks").textContent=DECKS.length+"개";
+$("t-top").textContent=champs[0][0]+" "+champs[0][1]+"회";
+$("t-last").textContent=champOf(last)+" · "+md(last.date);
+chips($("champ-chips"),champs,"champ");chips($("store-chips"),stores,"store");
+$("q").addEventListener("input",e=>{state.q=e.target.value;renderList()});
+renderList();renderTrend();renderNews();route();addEventListener("hashchange",route);
+</script>
+</body>
+</html>
