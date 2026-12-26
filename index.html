@@ -5,142 +5,254 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>리프트바운드 우승 덱 북</title>
 <meta name="claude:search" content="리프트바운드 TCG 국내 대회 우승 덱을 모아 보는 덱 북. 챔피언·매장별로 걸러 보고, 덱을 누르면 메인 덱·전장·사이드보드 카드 목록이 열린다. 동향 탭에서 챔피언별 우승 횟수와 자주 쓰인 카드를 막대로 본다. 우승 덱리스트 모음, 메타 트래커.">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
 <style>
-/* 배치: 좁은 한 단 장부. 위에 요약, 가운데 걸러 보기, 아래에 날짜순 덱 줄. 룬 영역 색 점이 덱의 색을 알려 준다. */
-:root{--bg:#f3f4f8;--panel:#fff;--ink:#171a2b;--sub:#5d6380;--line:#dcdfea;--accent:#4a3fd0;--accent-soft:#e8e6fb;
---display:"Black Han Sans","Pretendard",sans-serif;--body:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10121c;--panel:#191c2b;--ink:#eceefa;--sub:#9aa0c0;--line:#2c3048;--accent:#9d94ff;--accent-soft:#272450}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#10121c;--panel:#191c2b;--ink:#eceefa;--sub:#9aa0c0;--line:#2c3048;--accent:#9d94ff;--accent-soft:#272450}
+/* 배치: 먹색 머리띠 아래 좁은 한 단 기록지. 덱은 대회 날짜별로 묶고, 줄 왼쪽 띠의 두 색이 그 덱의 룬 영역이다. 색은 룬 영역에만 쓰고 나머지는 먹과 종이로 둔다. */
+:root{
+  color-scheme:light;
+  --paper:#eef0f5;--card:#fff;--ink:#12141d;--ink-2:#464c61;--ink-3:#7b8297;--line:#d4d8e3;--fill:#e4e7ef;
+  --mast:#12141d;--mast-ink:#f6f7fa;--mast-sub:#aab1c4;--mast-line:#30364a;
+  --d-fury:#d43d2f;--d-calm:#1e9160;--d-mind:#2b70d8;--d-body:#e8820f;--d-chaos:#7e4cd6;--d-order:#dba800;--d-none:#7b8297;
+  --display:"Black Han Sans","Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --paper:#0c0e15;--card:#161923;--ink:#f2f3f8;--ink-2:#b5bbcc;--ink-3:#727990;--line:#2b3040;--fill:#232838;
+  --mast:#05060a;--mast-ink:#f6f7fa;--mast-sub:#9ca3b8;--mast-line:#262b3a;
+  --d-fury:#f06354;--d-calm:#37b580;--d-mind:#5597f5;--d-body:#f7a03c;--d-chaos:#a078f5;--d-order:#f2c533;--d-none:#727990;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0c0e15;--card:#161923;--ink:#f2f3f8;--ink-2:#b5bbcc;--ink-3:#727990;--line:#2b3040;--fill:#232838;
+  --mast:#05060a;--mast-ink:#f6f7fa;--mast-sub:#9ca3b8;--mast-line:#262b3a;
+  --d-fury:#f06354;--d-calm:#37b580;--d-mind:#5597f5;--d-body:#f7a03c;--d-chaos:#a078f5;--d-order:#f2c533;--d-none:#727990;
+}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
-.wrap{max-width:760px;margin:0 auto;padding:20px 16px 96px}
-button{font:inherit;color:inherit;cursor:pointer}
-a{color:var(--accent)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.num{font-variant-numeric:tabular-nums}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;font-weight:450;line-height:1.5;-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.qty,.bar .v{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+svg.i{width:1em;height:1em;flex:none}
+.dot{display:inline-block;flex:none;width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(18,20,29,.16)}
+.pair{display:inline-flex;flex:none}
+.pair i{display:block;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 1.5px var(--card)}
+.pair i+i{margin-left:-3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 머리띠 */
+.mast{background:var(--mast);color:var(--mast-ink)}
+.mast-in{max-width:760px;margin:0 auto;padding:30px 16px 0}
+.mast h1{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(46px,13vw,64px);line-height:1;letter-spacing:-.01em}
+.mast h1 small{display:block;margin-bottom:8px;font-size:.36em;line-height:1.2;letter-spacing:0;color:var(--mast-sub)}
+.lede{margin:12px 0 0;font-size:15px;color:var(--mast-sub)}
+.lede b{font-weight:700;color:var(--mast-ink)}
+.lede b,.lede span{white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:22px 0 0;border-top:1px solid var(--mast-line)}
+.stat{min-width:0;padding:14px 12px 18px}
+.stat:first-child{padding-left:0}
+.stat+.stat{border-left:1px solid var(--mast-line)}
+.stat dt{font-size:13px;font-weight:600;color:var(--mast-sub)}
+.stat dd{margin:4px 0 0;font-family:var(--display);font-weight:400;font-size:clamp(21px,6vw,28px);line-height:1.15}
+.stat dd small{display:block;margin-top:4px;font-family:var(--body);font-size:13.5px;font-weight:600;line-height:1.35;color:var(--mast-sub)}
+.strip{display:flex;height:8px}
+.strip span{display:block;min-width:2px}
+
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 96px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 16px;padding:4px;border-radius:14px;background:var(--fill)}
+.tabs a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:10px;font-size:16px;font-weight:700;text-decoration:none;color:var(--ink-2)}
+.tabs a[aria-current="page"]{background:var(--ink);color:var(--card)}
+.tabs i{font-style:normal;font-size:13px;font-weight:700;line-height:1.5;padding:0 8px;border-radius:999px;background:var(--card);color:var(--ink-2)}
+.tabs a[aria-current="page"] i{color:var(--ink)}
+
+/* 걸러 보기 */
+.filters{display:grid;gap:10px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,230px);gap:10px}
+.field{position:relative;display:block;min-width:0}
+.field svg{position:absolute;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--ink-2);pointer-events:none}
+.field .ic-l{left:14px}
+.field .ic-r{right:12px}
+.search,.pick{display:block;width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:16px;font-weight:500}
+.search{padding:0 12px 0 44px}
+.search::placeholder{color:var(--ink-2);opacity:1;font-weight:450}
+.pick{padding:0 40px 0 14px;-webkit-appearance:none;appearance:none;text-overflow:ellipsis;cursor:pointer}
+.search:focus-visible,.pick:focus-visible{outline-offset:0;border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-size:15px;font-weight:600;white-space:nowrap}
+.chip b{font-size:13.5px;font-weight:700;color:var(--ink-2)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.chip[aria-pressed="true"] b{color:inherit;opacity:.72}
+@media (hover:hover){.chip:hover{border-color:var(--ink-2)}}
+@media (max-width:540px){.frow{grid-template-columns:minmax(0,1fr)}}
+@media (hover:none) and (max-width:600px){
+  .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px;scroll-padding:0 16px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+}
+.count{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-height:36px;margin:18px 0 0;font-size:15px;color:var(--ink-2)}
+.count b{font-weight:700;color:var(--ink)}
+.count button{border:0;padding:6px 0;background:none;font-size:15px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+
+/* 덱 줄 */
+.day{display:flex;align-items:center;gap:8px;margin:20px 0 8px;font-family:var(--display);font-weight:400;font-size:23px;line-height:1}
+.day:first-child{margin-top:10px}
+.day small{font-family:var(--body);font-size:14px;font-weight:600;color:var(--ink-2)}
+.day::after{content:"";flex:1;height:1px;background:var(--line)}
+.deck{position:relative;margin:0 0 8px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.deck::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:linear-gradient(to bottom,var(--c1) 0,var(--c1) var(--cut),var(--c2) var(--cut),var(--c2) 100%)}
+@media (hover:hover){.deck:hover{border-color:var(--ink-3)}}
+.deck summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:14px 14px 14px 26px;list-style:none;cursor:pointer}
+.deck summary::-webkit-details-marker{display:none}
+.deck summary:focus-visible{outline-offset:-3px}
+.deck[open]>summary{border-bottom:1px solid var(--line)}
+.who{grid-column:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-family:var(--display);font-weight:400;font-size:22px;line-height:1.2}
+.who .no{margin-left:auto;font-family:var(--body);font-size:14px;font-weight:600;color:var(--ink-2)}
+.arch{padding:3px 8px;border-radius:7px;background:var(--fill);font-family:var(--body);font-size:13.5px;font-weight:700;line-height:1.3}
+.chev{grid-column:2;grid-row:1/3;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--fill);font-size:18px;transition:transform .2s}
+.deck[open]>summary .chev{transform:rotate(180deg)}
+.meta{grid-column:1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;font-size:15px;font-weight:500;color:var(--ink-2)}
+.meta>span{display:inline-flex;align-items:center;gap:5px}
+.meta .win{font-weight:700;color:var(--ink)}
+
+/* 덱 안쪽 */
+.body{display:grid;gap:20px;padding:18px 14px 20px 26px}
+.study{display:grid;gap:12px}
+.lead{margin:0;font-size:17px;font-weight:700;line-height:1.5}
+.pc{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.pc section{padding:12px 14px 14px;border-radius:12px;background:var(--paper)}
+.pc h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:15px;font-weight:800}
+.mk{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--ink);color:var(--card);font-size:14px;font-weight:800;line-height:1}
+.pc ul{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:15px}
+.pc li{position:relative;padding-left:14px}
+.pc li::before{content:"";position:absolute;left:0;top:.68em;width:6px;height:6px;border-radius:50%;background:var(--ink-3)}
+.study>small{font-size:13px;color:var(--ink-2)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:14px 16px;margin:0}
+.facts div{min-width:0}
+.facts .wide{grid-column:1/-1}
+.facts dt{font-size:13px;font-weight:600;color:var(--ink-2)}
+.facts dd{margin:2px 0 0;font-size:15.5px;font-weight:600}
+.facts dd small{display:block;font-size:13.5px;font-weight:500;color:var(--ink-2)}
+.runes{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.rune{display:inline-flex;align-items:center;gap:7px}
+.pips{display:inline-flex;gap:3px}
+.pips i{display:block;width:8px;height:16px;border-radius:2px;background:var(--c)}
+.na{font-size:13.5px;font-weight:500;color:var(--ink-2)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 24px}
+.sub-h{margin:0 0 8px;font-size:15px;font-weight:800}
+.sub-h span{font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.curve{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;height:104px}
+.curve div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:0}
+.curve i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--ink)}
+.curve i.zero{background:var(--line)}
+.curve em{font-style:normal;font-size:13.5px;font-weight:800;line-height:1}
+.curve small{font-size:13px;font-weight:600;line-height:1.2;color:var(--ink-2)}
+.split{display:flex;gap:2px;height:16px;border-radius:5px;overflow:hidden}
+.split span{display:block;height:100%}
+.k0{background:var(--ink)}
+.k1{background:var(--ink-3)}
+.k2{background:repeating-linear-gradient(135deg,var(--ink-3) 0,var(--ink-3) 2px,var(--fill) 2px,var(--fill) 6px)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:block;width:12px;height:12px;border-radius:3px}
+.legend b{font-weight:800;color:var(--ink)}
+.tip{margin:0;font-size:13.5px;color:var(--ink-2)}
+.cards h3{display:flex;align-items:baseline;gap:8px;margin:0 0 2px;font-size:15.5px;font-weight:800}
+.cards h3 span{font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.cards ul{margin:0;padding:0;list-style:none;columns:2;column-gap:28px}
+.cards li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);break-inside:avoid;font-size:15.5px;font-weight:500}
+.cards li>span{display:flex;align-items:center;gap:9px;min-width:0}
+.cost{flex:none;display:inline-grid;place-items:center;width:27px;height:27px;border:3px solid transparent;border-radius:50%;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,var(--k1) 50%,var(--k2) 50%) border-box;font-style:normal;font-size:13.5px;font-weight:800;line-height:1;color:var(--ink)}
+.cost.none{border:2px dashed var(--line);background:none}
+.qty{flex:none;min-width:2em;font-size:16.5px;font-weight:800;text-align:right}
+.qty::before{content:"×";margin-right:1px;font-size:14px;font-weight:500;color:var(--ink-2)}
+a.card{text-decoration:underline dotted;text-decoration-color:var(--ink-3);text-underline-offset:4px}
+@media (hover:hover){a.card:hover{text-decoration-style:solid;text-decoration-color:currentColor}}
+.cards ul.bf{columns:auto;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cards ul.bf li{padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-weight:600}
+.src{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 16px;border:1.5px solid var(--ink);border-radius:12px;font-size:15px;font-weight:700;text-decoration:none}
+@media (hover:hover){.src:hover{background:var(--ink);color:var(--card)}}
+@media (max-width:560px){.cards ul{columns:1}}
+.empty{margin:0;padding:32px 0;text-align:center;color:var(--ink-2)}
+
+/* 동향 */
+.block{margin:0 0 12px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.block h2{margin:0 0 2px;font-family:var(--display);font-weight:400;font-size:21px;line-height:1.25}
+.hint{margin:0 0 10px;font-size:14px;color:var(--ink-2)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm v" "track track";align-items:center;gap:4px 10px;padding:7px 0;font-size:15px}
+.bar .nm{grid-area:nm;display:flex;align-items:center;gap:8px;min-width:0;font-weight:600}
+.bar .track{grid-area:track;display:flex;height:12px;border-radius:6px;background:var(--fill);overflow:hidden}
+.bar .fill{height:100%;background:var(--ink)}
+.bar .fill.old{background:var(--ink-3)}
+.bar .v{grid-area:v;font-size:14.5px;font-weight:700;text-align:right}
+@media (min-width:600px){.bar{grid-template-columns:minmax(120px,34%) minmax(0,1fr) minmax(3.6em,auto);grid-template-areas:"nm track v";padding:6px 0}}
+.days{display:flex;align-items:flex-end;gap:5px;height:124px;padding-top:6px}
+.dcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0;height:100%}
+.dcol .col{width:100%;max-width:30px;border-radius:4px 4px 0 0;background:var(--ink)}
+.dcol .col.zero{background:var(--line)}
+.dcol em{font-style:normal;font-size:13.5px;font-weight:800;line-height:1}
+.dcol small{font-size:12.5px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.dcol small.m{font-weight:800;color:var(--ink)}
+.range{margin:8px 0 0;font-size:13.5px;color:var(--ink-2)}
+.news{margin:0;padding:0;list-style:none}
+.news li{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.news li:last-child{border-bottom:0}
+.news .d{grid-row:1/3;font-family:var(--display);font-weight:400;font-size:18px;line-height:1.35}
+.news .t{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.news .t b{font-weight:800}
+.news small{font-size:14px;color:var(--ink-2)}
+.news a{font-weight:600;color:var(--ink);text-underline-offset:3px}
+.note{display:grid;gap:10px;margin:24px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-2)}
+.note p{margin:0}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;list-style:none;font-weight:600;color:var(--ink)}
+.key li{display:inline-flex;align-items:center;gap:6px}
 </style>
 </head>
 <body>
-<div class="wrap">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></symbol>
+<symbol id="i-cup" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3.2 3.2 0 0 0 3.2 4M17 6h3a3.2 3.2 0 0 1-3.2 4M12 14v4M8 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M11 7H6v11h11v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
 
-<style>
-.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;margin-bottom:16px}
-.head h1{font-family:var(--display);font-weight:400;font-size:28px;line-height:1.15;margin:0;text-wrap:balance}
-.head p{margin:4px 0 0;color:var(--sub);font-size:13px}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
-.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
-.tile b{display:block;font-size:20px;line-height:1.2}
-.tile span{font-size:12px;color:var(--sub)}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
-.tabs a{padding:10px 14px;text-decoration:none;color:var(--sub);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
-.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
-</style>
-<header class="head">
-  <div>
-    <h1>리프트바운드 우승 덱 북</h1>
-    <p>국내 대회 우승 덱 모음 · <b id="checked"></b> · <span id="updated"></span> 반영</p>
+<header class="mast">
+  <div class="mast-in">
+    <h1><small>리프트바운드</small>우승 덱 북</h1>
+    <p class="lede"><span>국내 대회 우승 덱 모음</span> · <b id="checked"></b> · <span><span id="updated"></span> 반영</span></p>
+    <section aria-label="요약">
+      <dl class="stats">
+        <div class="stat"><dt>우승 덱</dt><dd><span id="t-decks"></span></dd></div>
+        <div class="stat"><dt>최다 우승 챔피언</dt><dd><span id="t-top"></span><small id="t-top-sub"></small></dd></div>
+        <div class="stat"><dt>가장 최근 우승</dt><dd><span id="t-last"></span><small id="t-last-sub"></small></dd></div>
+      </dl>
+    </section>
   </div>
+  <div class="strip" id="strip" role="img"></div>
 </header>
-<section class="tiles" aria-label="요약">
-  <div class="tile"><b class="num" id="t-decks"></b><span>우승 덱</span></div>
-  <div class="tile"><b id="t-top"></b><span>최다 우승 챔피언</span></div>
-  <div class="tile"><b id="t-last"></b><span>가장 최근 우승</span></div>
-</section>
+
+<div class="wrap">
 <nav class="tabs" aria-label="보기">
-  <a href="#decks" id="tab-decks">덱 목록</a>
+  <a href="#decks" id="tab-decks">덱 목록<i id="tab-n"></i></a>
   <a href="#trend" id="tab-trend">동향</a>
 </nav>
 
-<style>
-.search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:thin}
-.chip{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap}
-.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-:root[data-theme="dark"] .chip[aria-pressed="true"]{color:#10121c}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip[aria-pressed="true"]{color:#10121c}}
-.chip i{font-style:normal;opacity:.7;margin-left:4px}
-.label{font-size:12px;color:var(--sub);margin:10px 0 0}
-.count{font-size:13px;color:var(--sub);margin:14px 0 8px}
-.deck{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
-.deck summary{list-style:none;cursor:pointer;padding:12px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center}
-.crest{grid-row:1/3;width:44px;height:44px;display:block}
-.crest text{font-family:var(--display);font-size:19px;fill:#fff}
-.deck summary::-webkit-details-marker{display:none}
-.deck .who{font-family:var(--display);font-size:19px;line-height:1.25}
-.deck .tag{font-family:var(--body);font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
-.deck .date{font-size:13px;color:var(--sub);text-align:right}
-.deck .meta{grid-column:2/-1;font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
-.dots{display:inline-flex;gap:3px;vertical-align:middle}
-.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
-.body{border-top:1px solid var(--line);padding:12px 14px 14px;display:grid;gap:12px}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 12px;margin:0}
-.facts dt{font-size:12px;color:var(--sub)}
-.facts dd{margin:0;font-weight:600;overflow-wrap:anywhere}
-.split{height:10px;border-radius:5px;overflow:hidden;display:flex;background:var(--line)}
-.split span{display:block;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--sub);margin-top:4px}
-.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
-.cards h3{font-size:13px;margin:0 0 4px;color:var(--sub);font-weight:600}
-.cards ul{list-style:none;margin:0;padding:0;columns:2;column-gap:16px}
-.cards li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line);break-inside:avoid;font-size:14px}
-.cards li b{color:var(--sub);font-weight:600}
-.cards li span{display:flex;align-items:center;gap:6px;min-width:0}
-.cost{flex:none;font-style:normal;font-size:12px;font-weight:700;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:#888}
-.curve{display:flex;gap:4px;align-items:flex-end;height:84px}
-.curve div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
-.curve i{display:block;width:100%;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
-.curve i.zero{background:var(--line)}
-.curve em{font-style:normal;font-size:11px;font-weight:600}
-.curve small{font-size:11px;color:var(--sub)}
-.sub-h{font-size:13px;margin:0 0 4px;color:var(--sub);font-weight:600}
-@media (max-width:420px){.cards ul{columns:1}}
-.src{font-size:13px}
-a.card{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--sub)}
-.tip{font-size:12px;color:var(--sub);margin:0}
-.study{display:grid;gap:8px;background:var(--bg);border-radius:10px;padding:12px}
-.study p{margin:0;font-weight:600}
-.study h3{font-size:13px;margin:0 0 2px;color:var(--sub)}
-.study ul{margin:0;padding-left:18px;font-size:14px}
-.study li{margin:2px 0}
-.study small{color:var(--sub);font-size:12px}
-.empty{padding:28px 0;text-align:center;color:var(--sub)}
-</style>
 <main id="view-decks">
-  <input class="search" id="q" type="search" placeholder="챔피언, 우승자, 매장, 카드 이름 검색" aria-label="덱 검색" autocomplete="off">
-  <p class="label">챔피언</p>
-  <div class="chips" id="champ-chips"></div>
-  <p class="label">매장</p>
-  <div class="chips" id="store-chips"></div>
-  <p class="count" id="count"></p>
+  <div class="filters">
+    <div class="frow">
+      <label class="field"><span class="sr">덱 검색</span><svg class="ic-l" aria-hidden="true"><use href="#i-search"/></svg><input class="search" id="q" type="search" placeholder="챔피언, 우승자, 매장, 카드 이름 검색" autocomplete="off"></label>
+      <label class="field"><span class="sr">매장</span><select class="pick" id="store"></select><svg class="ic-r" aria-hidden="true"><use href="#i-chev"/></svg></label>
+    </div>
+    <div class="chips" id="champ-chips" role="group" aria-label="챔피언"></div>
+  </div>
+  <div class="count" id="count" role="status"></div>
   <div id="list"></div>
 </main>
 
-<style>
-.block{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-.block h2{font-size:16px;margin:0 0 2px}
-.block .hint{font-size:12px;color:var(--sub);margin:0 0 10px}
-.bar{display:grid;grid-template-columns:minmax(84px,34%) 1fr auto;gap:8px;align-items:center;padding:4px 0;font-size:14px}
-.bar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bar .track{height:12px;background:var(--bg);border-radius:6px;overflow:hidden;display:flex}
-.bar .fill{height:100%;background:var(--accent);border-radius:6px 0 0 6px}
-.bar .fill.old{background:var(--sub);opacity:.45;border-radius:0}
-.bar .v{font-size:13px;color:var(--sub);min-width:3.2em;text-align:right}
-.days{display:flex;gap:4px;align-items:flex-end;height:96px;padding-top:6px}
-.day{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%}
-.day .col{width:100%;max-width:26px;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
-.day .col.zero{background:var(--line)}
-.day small{font-size:10px;color:var(--sub);white-space:nowrap}
-.day em{font-style:normal;font-size:11px;font-weight:600}
-.news{list-style:none;margin:0;padding:0}
-.news li{padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
-.news li:last-child{border-bottom:0}
-.news small{display:block;color:var(--sub);font-size:12px}
-.note{font-size:12px;color:var(--sub);margin:16px 0 0}
-</style>
 <main id="view-trend" hidden>
   <section class="block">
     <h2>챔피언별 우승</h2>
@@ -156,6 +268,7 @@ a.card{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;
     <h2>날짜별 우승 덱 수</h2>
     <p class="hint">대회가 열린 날 기준입니다.</p>
     <div class="days" id="tr-days"></div>
+    <p class="range" id="tr-range"></p>
   </section>
   <section class="block">
     <h2>많이 쓰인 메인 덱 카드</h2>
@@ -175,7 +288,7 @@ a.card{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;
   <section class="block">
     <h2>덱리스트 없이 알려진 우승 소식</h2>
     <p class="hint">매장 X·인스타그램 등에서 결과만 공개된 전승·우승입니다. 카드 통계에는 넣지 않습니다.</p>
-    <p class="sub-h">덱리스트 유무와 상관없이 본 챔피언별 우승·전승 (스피릿포지드 환경). 진한 막대는 덱리스트가 있는 우승</p>
+    <p class="sub-h">챔피언별 우승·전승 <span>· 스피릿포지드 환경, 덱리스트 유무와 상관없이. 진한 막대는 덱리스트가 있는 우승</span></p>
     <div id="tr-all" style="margin-bottom:12px"></div>
     <div id="tr-news"></div>
   </section>
@@ -186,13 +299,17 @@ a.card{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;
   </section>
 </main>
 
-<p class="note">덱 자료 출처: 디시인사이드 리프트바운드 마이너 갤러리, SANDO 님의 「스피릿포지드 환경 국내 우승덱」 정리 글. 덱마다 원문 링크가 있습니다. 메인 덱 장수는 선발 챔피언 1장을 뺀 39장 기준입니다. 카드별 코스트와 영역은 Riftcodex 자료를 쓰는 리프트바운드 시뮬레이터(한글판)의 카드 목록에서 확인했습니다. 덱 문양은 영역 색으로 만든 것이며 공식 카드 그림이 아닙니다.</p>
+<footer class="note">
+  <ul class="key" id="key" aria-label="룬 영역 색"></ul>
+  <p>덱 줄 왼쪽 띠와 점의 두 색은 그 덱 전설의 룬 영역입니다. 맨 위 색 띠는 우승 덱의 영역 분포입니다. 공식 카드 그림은 싣지 않았습니다.</p>
+  <p>덱 자료 출처: 디시인사이드 리프트바운드 마이너 갤러리, SANDO 님의 「스피릿포지드 환경 국내 우승덱」 정리 글. 덱마다 원문 링크가 있습니다. 메인 덱 장수는 선발 챔피언 1장을 뺀 39장 기준입니다. 카드별 코스트와 영역은 Riftcodex 자료를 쓰는 리프트바운드 시뮬레이터(한글판)의 카드 목록에서 확인했습니다.</p>
+</footer>
 </div>
 
 <script>
 // 새 덱은 배열 맨 위에 한 줄로 추가합니다. no: 우승덱 번호, src: 갤러리 글 번호.
 // 마지막으로 새 글을 확인한 날짜(한국 시간). 매일 확인할 때마다 이 줄의 날짜만 바꿉니다.
-const UPDATED="2026-12-26";
+const UPDATED="2026-12-27";
 const DECKS=[
 /*NEW_DECKS_HERE*/
 {"no":null,"src":15934,"name":"장비·토큰 아지르","legend":"아지르, 사막의 황제","event":"넥서스 나이트","store":"꾸러기 카드샵","region":"서울 영등포구","date":"2026-12-23","players":16,"winner":"SYEONG","runes":{"평정":6,"질서":6},"champion":"아지르, 군주","units":[],"gears":[["도란의 방패",3],["전령의 눈",3],["야수화",3],["수호 천사",2],["B.F. 대검",3]],"spells":[["준비 태세",2],["반항",2],["규율",3],["사막의 부름",3],["안면 강타",2],["죽음의 마수",3],["인양",1],["숨겨진 칼날",3],["근위병",3],["일어나라!",3]],"bf":["트리파르 주둔지","전설의 전당","권좌"],"side":[["반항",1],["안면 강타",1],["약자 도륙",2],["어림없다",2],["인양",2],["바람 장막",2]],"set":"스피릿포지드","note":{"style":"장비 14장과 병사 생성 주문으로 모래 병사를 늘리는 장비·토큰 덱. 메인 39장이 #013과 같고 룬과 사이드보드만 다르다","pros":["도란의 방패·전령의 눈 등 1코스트 장비가 6장이라 초반부터 장비를 내고 전설로 병사를 만들기 쉽다","일어나라! 3장으로 장비 수만큼 병사를 한 번에 깔아 여러 전장을 동시에 압박한다","사이드보드에 반항 1·어림없다 2·바람 장막 2를 두어 둘째 판부터 대응 주문을 늘릴 수 있다"],"cons":["유닛 카드가 0장이라 발열 광선·허용 손실 같은 도구 제거와 광역 피해에 약한 점은 #013과 같다","평균 코스트는 2.33으로 가볍지만 6코스트 일어나라! 3장이 초반 손에 겹치면 느려진다","메인의 주문 대응은 반항 2장뿐이다"]}},
@@ -219,6 +336,7 @@ const INFO={"B.F. 대검":[4,["질서"]],"감시하는 보초":[2,["정신"]],"�
 // 덱리스트 없이 결과만 알려진 우승 소식. 새 소식은 맨 위에 한 줄로 추가합니다.
 const NEWS=[
 /*NEW_NEWS_HERE*/
+{"date":"2026-12-26","store":"하비게임몰 종로점","event":"스토어 예선","players":null,"winner":null,"champ":"이렐리아","from":"디시 갤러리","url":"https://gall.dcinside.com/mgallery/board/view/?id=riftbound&no=16017"},
 {"date":"2026-12-25","store":"일산듀얼팩토리","event":"넥서스 나이트","players":8,"winner":"찬겸","champ":"이렐리아","from":"X @Ilsanduel","url":"https://x.com/Ilsanduel/status/2136419220481302937"},
 {"date":"2026-12-20","store":"일산듀얼팩토리","event":"넥서스 나이트","players":16,"winner":"화니","champ":"이렐리아","from":"X @Ilsanduel","url":"https://x.com/Ilsanduel/status/2134598786769211700"},
 {"date":"2026-12-24","store":"세컨드루트","event":"넥서스 나이트","players":10,"winner":"OFF HI","champ":"마스터 이","from":"X @secondroute_tcg","url":"https://x.com/secondroute_tcg/status/2136080207857811747"},
@@ -236,81 +354,107 @@ const NEWS=[
 // 카드 이름: 라이엇 공식 카드 갤러리(한국어판) 이미지 파일 이름. 끝의 L은 가로 카드(전장). 이름을 누르면 공식 이미지가 새 창으로 열립니다.
 const IMG={"B.F. 대검":"f66a531fd29a5520bb04774062bfbd3be7c552d4","가라앉은 사원":"64c80de723d60c2bbd1c971bdb86bc03ee867072L","감시하는 보초":"ce1e69f817aa1f49d83147e8171f2d4e3bb3e08e","갑작스러운 폭풍":"3e67a14db76b008ef79201f60255644b2c51b753","강압 흥정":"77d6eb04e258131423be3e4bf5da18f033bc59df","강철의 선도자":"6683f5afa2189f6a9e8e3af2584a3a7c48fe8bbe","고통의 대가":"8c8103e590be7e51be64867e9c0bd9cb366a417a","공허의 문":"e2a947a0100eeaabfdbf794898e704d57e705fdc","광기의 피":"fa33cc91c5ed548cfcc1b53c1e41e0811c39b825","교활한 갑판원":"a8bdd4262f7ef27406115086e76c2974d67dc537","권좌":"8a1e8db583dff5a10afea38db97879335735be79L","규율":"6f1724188e1a18f1a24f86e6d9713a289f341136","극성 팬":"adc63a5cfb35e8e381bea2afd38ef917c6382de9","근위병":"deb0c8cb2d982e2e74c6a04ab276bb39bcc1f440","길들인 드래곤":"9c6db8f8272b01cafa56a1ea4173e56b4e411a90","꼬리 천 개 주시자":"13a4d3c43d1301153c5470f49dc6a61d4faab1e5","나보리 정찰병":"0a8ad578498e9ef94415f3fa05aa0cab974aaef3","녹서스의 기대주":"6d1e7e949ce60ef246325293ad0f34bbdf4f71f1","다리우스, 트리파르":"f5eb09418a9fb3b6add8205704cb45629efc2a67","대미 장식":"58c0a48a3c67efbcc95e155573a1f5f2effc33a0","도란의 방패":"8f610249a77e253f3621b4eff16fb88bf9cba4c4","도전":"b9b228e665c1cc033761f78f893a1a76c1dfe74a","돌풍":"916221b52becdd8693d641de15bf70bb653cbf59","드레이븐, 과시":"b15126cb1f7d6dc048bc03e1856aec3823ddb2b5","드레이븐, 대담무쌍":"399ec631eea1ed357c10f63d3dee545517cd2c8e","드레이븐, 화려한 처형자":"06f01733f32f617e926c1454c4fdc60ca4c808d3","드롭보더":"675c99058d76776fd38c3175fdbe05332fb9c523","레이븐블룸 예술학교":"cc914fd497f2fb58489b0008b65312825aa1621fL","레이븐블룸 학생":"5f9aae950f00c2e8462e4006cbf442259ff71a4d","렉사이, 침투자":"2da4b42c511ec7c6a61c06f86cd84beada1065f0","렝가, 습격":"ec53ad50424d20a2db595d10580a834e94b64227","로켓 세례":"32890fb1ae2224cedcfc3496630cc9bf3ed48b80","롱소드":"b26435538de1bbe40e48d21ddddd3a5eee1e1b47","루시안, 무자비":"aadc18e1c832219d98e0cad3ee8781bdb6243a19","마라이 첨탑":"cbdf7ee11d1d67309032063e624194bd87e635dbL","마법공학 광선":"bd89bbcd992c099b3fa9b8912bf5d13275721ec4","마비":"40664b5f6d5d4dd701f36faa5c29119854f30a23","마스터 이, 연마":"2766836ba9052d71f8538cde35a7b721d23507e7","마스터 이, 우주 검사":"23d01a0635846eda4a042d2f80b02a38c61a2ce2","맛있는 요정단":"e58806be40762914ebac9c9ec68dbe5cac1d56a4","매혹":"e4583c65da7d16ac9b538d0fa46593dbe58d13a8","무장 해제 갈퀴":"2a60edf9312aecfc00f038d57fbd391a8842baf2","미끼 갈고리":"b744cde4f9cb42a46a3bcfe1c4503aa87a661671","미노타우로스 검투사":"75761cef659eda0cd44fe8b2107a39fbf8bb1f2e","바다 원숭이":"bc177e55df4bcb16657aa69569644a055e9292f1","바람 소리꾼":"7bd0bffcd830d864cd3b27ebee379acd07ad777b","바람 장막":"cf494ad2becc6a7fe8b2230fd09f8cbbce0ab516","바람을 타고":"2f8bfd9823004d417ea2dc57b84aaf480c8e3159","바위가 떨어지는 길":"31e298d61a4362c041c8ffc007b0d40eef50b240L","반격":"b2ed19c28acfa87b79c1dbd61ede4c8b60a93356","반항":"273f74872aa9088320406e59908561a8d4142cea","발열 광선":"554e7d9e5c5f66477288046cdb3cb9ac156d3fe9","밤의 끝자락":"03087dc5443eb2d576996ba5c30931b3c984502e","벡스, 침울":"b0508e9ac2dc4226ea5c5186bd91625f66f2f08a","보물 궤짝":"b97646da6c35cd5b30317ecb6b620344cbd11c31L","보물 사냥꾼":"0d23329de0359002a30db994ceda0ace194256e1","보석 교란기":"38aa956541f7a01ff32a85ae028849251f174d71","불꽃 풀무질":"63fc3489bb7a8d111c24a143cea78f4806ebd7ba","브린히르 썬더송":"80ec412b55c64e169f26c5eecb7caaeb822f1d69","비전 이동":"495d5da40faa5deef55d089753045acb6131eb96","뼈분쇄자":"f36f247236e4e91933c36e890498e5154b3682e9","사막의 부름":"3dd7bc504091f2b9c2053fb4af7c8b029e93d8bc","삼위일체":"382bc1d7f68df9709caf47c63c6a0e5c4ba95dcc","설교하는 요들":"2699a8dab865c2ddb9ef38e506f6c7722206ce2f","세트, 두목":"71ed9aa0a17541bbb97c881ce9eac3677f6876c9","세트, 싸움꾼":"432426cebfcff51c5e4b3191c2bc314feba09313","세트, 우두머리":"cfa77ec8ce04edff3d0dcc9126e4430296e8d240","소매치기":"e3f2f5d1057f6a3193609b0b12783a92e0822a60","속임수 덱":"aea0132f3a98612b24b3b973296f1542db720e99","수행자의 오르막":"60d2d5600dcf48e0b527e8c444effa5125dd7fe9","수호 천사":"9b1d7497e1fb71fb15f374701948bab2b6edcaed","숨겨진 칼날":"60ff00466f04882b7771411fdd56d0d1f1796efe","슈렐리아의 진혼곡":"7ea73143a1233867eebbf3766ae641fe59ad8856","스테락의 도전":"bb5e583fea6448668d0b3b4df083fb1084f8d1a4","스텔라콘치기":"ae457ae0647ca330023f75cd2de0a5380eeb8e62","시간 왜곡":"01ba8f34b425b9b86ebab318e0baed03d7f8243e","시간선 뒤집기":"22ef90230226264b231e350cb29a70cb7153ac88","시계태엽 지킴이":"db22a079b7c84f3b14971a175f109e94179a0ad5","신성한 전지가위":"7613d2d6c448b34eacd92c9ddaf9c4fc9e04a188","신속의 장화":"c76180cfacafa7b33fc258e677c1bf27ad2d1bcc","신의 버드나무 숲":"bdd2030015c76ea1cd58eb52fe7a8f822035997e","심해의 괴수":"509c34fb90faaf9b5c0ddc0793e565788a17c8be","썩은 아귀 둥지":"062c29cdf49393674223dfdfb1c6a9792a17bcbe","아지르, 군주":"f07b59912d31aa71b56c7f993d4f8cc382767941","아지르, 사막의 황제":"e632c5ee6a7cf2e2bdc8bdde39b81f2900e12599","아지르, 초월체":"31eea486d735b51b67640d493426d52898086592","아크샨, 말썽쟁이":"5fc627ab7d636a443adbe5d62280c1e800a45ae7","아펠리오스, 고귀":"478aea56670db5e0d14eb83cf166b555cfb8504b","안면 강타":"468464992de42446c4461db9d508d32a7c090577","애니, 고집불통":"b91353bdb93aad6ce221172e15de0d1b138f8c57","애니, 어둠의 아이":"05b50a7d54badaa7c435750d469fc769a2c2e895","야수화":"589944105380d03608ca823269433ce071eb4aa7","약자 도륙":"48811b60c4ae45d2b39734d7193e3a297f1df7db","약탈자 포로":"ce6679448dedaea2644862517a14bb5cbafcc463","어림없다":"413624bf4013edf766a18d002c13d391d16d49d8","역경을 뚫고":"02ccf15bec107a6d92901c8fac94a8b72b1f2ab2","연막탄":"7c8006210ca49000198d539073a19847845dbc99","열정적인 수습생":"b2c974cf5bdcff96442d50a9cf82491cd6903338","영광의 부름":"f24f8746967f3b4522a0bfae615b435503296302","예지의 가면":"e4ff8229d24933a3a74fe5498fb7fdfda56bd0db","오른, 거산의 화염":"af1eacafa843c0847db000cfb2e19e176c235331","오른, 대장장이":"6c0b69385085bbbc92e5d231b2014b4d03bb7795","외로운 포로":"8882d190ad012f2dc2540266a3bfd2b8735c6a7f","요새화 진형":"c854e018b79095ca5d9d2e8994cc1a99bbc20f59","요정용":"a8dfaf687fdb18d3326deeb0c79057e05fcf7db0","워모그의 갑옷":"adc5aa5720aa8f5f9cae92aabe327005ba868f09","유령 부인":"7d65f80e66001d20bb38391a49319ff2d6b5ca74","유물 사냥꾼":"4a18d80ec6abef4b9d9c842fd32a25537edacf90","유성":"74b7074d7cf2f1847b7811cfaecec624f685a2cc","응수":"540f1300044c818c1427542053e1a8fda4045fab","이렐리아, 열성":"29848467dc1d2913cc2c6f849c4d3b28d19618ed","이렐리아, 칼날 무희":"70ceafe5e96013de0285ea7c4768721cbc090cb4","이름 없는 영웅":"e49a78c0a545b64d164a584824199cba3bf5d072","이즈리얼, 무모한 탐험가":"83e0d2a779e192d107d36f160e896f8a21a46725","이즈리얼, 신동":"278657771bfa3d8bf31a1da7fada67f75ae4cf04","이케시아 폭우":"02b8a4f0da0fe8b55fceed6ddb6267cc97c3f077","인양":"38fd6584c746362e7931612007430dd0ead182e3","일단 한 대 맞아":"97fc780aba4d162c79f0af4313feffb8dab03191","일등항해사":"f1adb290297fbe9ebf329179b9cb144f1eaa5e00","일어나라!":"43d6522af33d6a9ea7fc989935ca7b0f0683f714","자운 땅굴":"80173a1451eb88703e639b14adbe2da06ef13c27","잭스, 무기의 달인":"a9b3e29a222e0ad9949b5350e47118d4ad4b7348","잭스, 추종 불허":"81504193406431858df9fa39e4768cccfd89e1f3","저항의 춤":"99b63dbb8da4fa862730a7109dc88eeb83c07986","적응형 기기":"26e34c3e0a4bc62c595c8d2bdf827068533a7c20","전량 회수":"6bd8bc08b4fe1ff1bceccce399f51c011719473c","전령의 눈":"a89fa04d529c1e406155c2a601012a6dde51bca0","전설의 전당":"b4cc2e01c2d239465bfdf5e57eb65dace34282cbL","절묘한 조준":"4b839d02cc7f02b6d7d9c36e5af2ee2c31a7cdd2","점멸":"d145cd6940b0e9c17e0625918e77eebd0807b8f2","정령 부름":"6e974ac270aa8b5bc0f2b7ba254e8d1077ab2119","정면 승부":"d45cd3de5d150218f5db8c071fa36a981ca0c36c","정비 팀":"546b1905d1c503f701c59935fe0b9b380cffe6be","정신 분쇄자":"041cbcd8884a0affffb2967f6f501e2fca3f5036","존야의 모래시계":"4cefe633e322db60fcfc746b27bbedcd5e2b9dae","죽음의 마수":"ccda61455f659bbd25c3506a9c163e4783c8773d","준비 태세":"165bbe8772b1313ce1b7a5c404004d7619eb98bd","집중의 문장":"567709a89b4e48663b237d86bc1a43f3cfb85f66","쪼개기":"21e8ec87f46032da98a5b20347008e76cea4b8db","차가운 손길":"30ab8c887fdb1bbbb66cc399ef13ecd6919ee88d","처벌":"54608b7c8e48d0003ee7d8cb5fc7673872f48af0","천 갑옷":"49f617d5921d526413592886c85ab42a5d6c9e2b","촛불 성소":"54f5bf00918ba20f52a12e71341b519d09276d1b","최후의 의식":"9c2aab5616de09920a7fda8d33452bcedd749a40","카이사, 공허의 딸":"0c0652213015f6b1243caa93c365a26e100c54b2","카이사, 생존자":"d2d817dd78f0c1353ca70c6d4bdd4d1f3d9862f0","클라우드필드의 시트리아":"f59a8586f88800c3eacbf44969d16e5340074a62","킨코우 수도승":"9d2d9b0f95032bf4240e3e6d30c7754d349125bd","타곤의 봉우리":"c75744a2f977227055422f967e758dd34aebf444","타짜":"f17de87c303218d2490dbb309c190093c346a501","투기장 술집":"8208934df5b733ae3ff1d69e592f866dc609c493","투기장 신참":"a57077dae2bd114f3d23ba5a2640f336beb1370e","투기장의 최고봉":"d42a1112f9fa90e2f3a66ccd1193a4ca0f4c7414","트리파르 주둔지":"a91082f803e0aa0603bbed941973d233e37ed315","특이점":"40dd07e0dc762a240e4ea23b6014ae3b4f516f33","파괴 공작":"ce4cb476414bd45012d3fd68380548723a5d38f4","파도전환자":"f489608f9aba910bcd00d88b43b66cd70c80ceb3","퍽!":"aebd591d8413018ee18b7a8eb5413f7a079a1440","포로 간식":"ce1c9e69b50b205a8b7a1736476e2048efdda737","포로 뭉치 대장간":"856aa5f21dead81968358358de8c5910afdf317eL","포탄 세례":"70160d68bc720d3f30c0d831db9f8be42173eb7e","폭풍의 인장":"9867a6e9f0ea01e44b208f53e08e22e5622095dd","피오라, 결투의 대가":"40ba945805ec019e99f45865821423b876114f06","피오라, 비교 불가":"6e331017746135738124417534c1753871f2f697","피오라, 승리자":"d503f558b98a12976421252ee8c6103d78953a5d","피오라, 자격 있는 자":"dc20e3310ebbef24bbc2938fbfd8a18e08843a39","피즈, 재간둥이":"3586a0fd2917a86443260ab7b4763780c9313ce4","하얀불꽃 수호자":"db0d99f7a228ef73308477c4c928162bf6115193","행상인":"e6579392a190ef8db0df4596e48ebb43d3958300","허용 손실":"a50f0259802adab7a3e8c9772252b29cd70647ce","회전 도끼":"e6989fcf7b06a2dc0a073ede936166ca656d4935","후퇴":"98e4fe9177c0e52e85086b56bfecff50a2da9687","휘릭휘릭":"7645afadf64f106afdca09d3ebab7f65d0ed2eff","히라나 수도원":"f54b7a3da3ebdfc1a88d53d543fff80a0bcc4641","힘의 넥서스":"01b3d6d7532814c0ed7a517179aceb412ed5c162L"};
 const imgUrl=n=>IMG[n]?"https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/"+IMG[n].slice(0,40)+(IMG[n].length>40?"-2079x1488":"-1488x2079")+".png?accountingTag=RB&fm=webp&w=900":null;
-const cardLink=n=>{const u=imgUrl(n);return u?`<a class="card" href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`:esc(n)};
-const DOMAIN={"분노":"#d9453b","평정":"#2f9e6b","정신":"#2f7fd6","신체":"#e08a1e","혼돈":"#8b4fd1","질서":"#c9a51a"};
-const KIND=[["units","유닛","#4a7fd6"],["gears","도구","#d6912f"],["spells","주문","#9a5bd0"]];
-const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cardLink=n=>{const u=imgUrl(n);return u?`<a class="card" href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`:esc(n)};
+// 룬 영역 색은 위 스타일의 --d-* 값을 씁니다. 밝은 화면과 어두운 화면에서 값이 다릅니다.
+const DOMAIN={"분노":"fury","평정":"calm","정신":"mind","신체":"body","혼돈":"chaos","질서":"order"};
+const dcol=k=>"var(--d-"+(DOMAIN[k]||"none")+")";
+const KIND=[["units","유닛"],["gears","도구"],["spells","주문"]];
+const $=id=>document.getElementById(id);
+const icon=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const champOf=d=>d.legend.split(",")[0].trim();
 const md=s=>{const[,m,d]=s.split("-");return +m+"."+ +d};
+const wd=s=>{const[y,m,d]=s.split("-");return"일월화수목금토"[new Date(+y,+m-1,+d).getDay()]};
 const sum=a=>a.reduce((n,c)=>n+c[1],0);
 const srcUrl=d=>"https://gall.dcinside.com/mgallery/board/view/?id=riftbound&no="+d.src;
-DECKS.sort((a,b)=>b.date.localeCompare(a.date)||b.no-a.no);
-const state={q:"",champ:"",store:""};
+const webUrl=u=>/^https?:\/\//.test(u||"")?u:"#";
+// 우승덱 번호가 없는 덱(SANDO 시리즈가 아닌 덱)은 번호를 표시하지 않습니다.
+const noTag=d=>d.no==null?"":"#"+String(d.no).padStart(3,"0");
+const idOf=d=>[d.date,d.store,d.winner,champOf(d)].join("|");
+DECKS.sort((a,b)=>b.date.localeCompare(a.date)||(b.no||0)-(a.no||0));
+const state={q:"",champ:"",store:""},opened=new Set();
 
 function tally(keyFn){const m=new Map();DECKS.forEach(d=>{const k=keyFn(d);m.set(k,(m.get(k)||0)+1)});return[...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"ko"))}
 
-function chips(el,items,key){
-  el.innerHTML=[["","전체",DECKS.length],...items.map(([k,n])=>[k,k,n])].map(([k,t,n])=>
-    `<button class="chip" type="button" data-k="${esc(k)}" aria-pressed="${state[key]===k}">${esc(t)}<i class="num">${n}</i></button>`).join("");
-  el.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;state[key]=b.dataset.k;chips(el,items,key);renderList()};
-}
-
 const doms=d=>(INFO[d.legend]||[null,d.runes?Object.keys(d.runes):[]])[1];
+const champDoms=c=>{const d=DECKS.find(x=>champOf(x)===c);if(d&&doms(d).length)return doms(d);const k=Object.keys(INFO).find(x=>INFO[x][0]==null&&x.split(",")[0].trim()===c);return k?INFO[k][1]:[]};
 const costOf=n=>INFO[n]&&INFO[n][0]!=null?INFO[n][0]:null;
-function dots(d){const a=doms(d);return a.length?`<span class="dots" title="${esc(a.join(" · "))}">${a.map(k=>`<span class="dot" style="background:${DOMAIN[k]||"#888"}"></span>`).join("")}</span>`:""}
-function crest(d){const a=doms(d),c1=DOMAIN[a[0]]||"#777",c2=DOMAIN[a[1]||a[0]]||"#555";
-  return `<svg class="crest" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 2 39 11v16c0 8-7 13-17 15V2z" fill="${c2}"/><path d="M22 2 5 11v16c0 8 7 13 17 15V2z" fill="${c1}"/><path d="M22 2 39 11v16c0 8-7 13-17 15C12 40 5 35 5 27V11z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/><text x="22" y="29" text-anchor="middle">${esc(champOf(d)[0])}</text></svg>`}
+const pair=a=>a&&a.length?`<span class="pair" aria-hidden="true">${a.slice(0,2).map(k=>`<i style="background:${dcol(k)}"></i>`).join("")}</span>`:"";
 function mainCards(d){return[[d.champion,1],...KIND.flatMap(([k])=>d[k])]}
 function avgCost(d){let s=0,n=0;mainCards(d).forEach(([nm,c])=>{const e=costOf(nm);if(e!=null){s+=e*c;n+=c}});return{avg:n?s/n:null,n,total:mainCards(d).reduce((x,c)=>x+c[1],0)}}
+
 function curve(d){const b=Array(8).fill(0);mainCards(d).forEach(([nm,c])=>{const e=costOf(nm);if(e!=null)b[Math.min(e,7)]+=c});const mx=Math.max(...b,1),a=avgCost(d);
-  return `<div><p class="sub-h">에너지 코스트 커브 · 평균 ${a.avg.toFixed(2)}${a.n<a.total?` (${a.n}/${a.total}장 확인)`:""}</p><div class="curve" role="img" aria-label="코스트별 장수">${b.map((v,i)=>`<div><em class="num">${v||""}</em><i class="${v?"":"zero"}" style="height:${v?v/mx*70:3}%"></i><small class="num">${i===7?"7+":i}</small></div>`).join("")}</div></div>`}
+  return `<div><p class="sub-h">에너지 코스트 커브 <span>· 평균 ${a.avg!=null?a.avg.toFixed(2):"확인 불가"}${a.n<a.total?` (${a.n}/${a.total}장 확인)`:""}</span></p><div class="curve" role="img" aria-label="코스트별 장수: ${b.map((v,i)=>(i===7?"7 이상":i)+"코스트 "+v+"장").join(", ")}">${b.map((v,i)=>`<div><em>${v||""}</em><i class="${v?"":"zero"}" style="height:${v?v/mx*72:3}%"></i><small>${i===7?"7+":i}</small></div>`).join("")}</div></div>`}
+
+function costBadge(n){
+  const e=costOf(n),dm=INFO[n]?INFO[n][1]:[];
+  return e!=null?`<em class="cost" style="--k1:${dcol(dm[0])};--k2:${dcol(dm[1]||dm[0])}" title="코스트 ${e}${dm.length?" · "+esc(dm.join("·")):""}">${e}</em>`:`<em class="cost none" aria-hidden="true"></em>`;
+}
 
 function cardList(title,arr){
   if(!arr||!arr.length)return"";
-  return `<div class="cards"><h3>${title} · ${sum(arr)}장</h3><ul>${arr.map(([n,c])=>{const e=costOf(n),dm=INFO[n]?INFO[n][1]:[];return `<li><span>${e!=null?`<em class="cost num" style="background:${dm.length>1?`linear-gradient(135deg,${DOMAIN[dm[0]]} 50%,${DOMAIN[dm[1]]} 50%)`:DOMAIN[dm[0]]||"#888"}">${e}</em>`:""}${cardLink(n)}</span><b class="num">×${c}</b></li>`}).join("")}</ul></div>`;
+  return `<div class="cards"><h3>${title}<span>${sum(arr)}장</span></h3><ul>${arr.map(([n,c])=>`<li><span>${costBadge(n)}${cardLink(n)}</span><b class="qty">${c}</b></li>`).join("")}</ul></div>`;
+}
+
+function runesHtml(d){
+  const a=doms(d);
+  if(d.runes)return `<span class="runes">${Object.keys(d.runes).map(k=>`<span class="rune" style="--c:${dcol(k)}"><span class="pips" aria-hidden="true">${"<i></i>".repeat(Math.max(0,Math.min(d.runes[k],12)))}</span>${esc(k)} <b>${d.runes[k]}</b></span>`).join("")}</span>`;
+  return a.length?`<span class="runes">${a.map(k=>`<span class="rune"><span class="dot" style="background:${dcol(k)}"></span>${esc(k)}</span>`).join("")}<span class="na">장수는 원문에 없음</span></span>`:`<span class="na">원문에 없음</span>`;
 }
 
 function deckHtml(d){
+  const a=doms(d),id=idOf(d),arch=d.name.replace(champOf(d),"").trim(),no=noTag(d);
+  let cut=50;
+  if(d.runes&&a.length===2){const r1=d.runes[a[0]]||0,r2=d.runes[a[1]]||0;if(r1+r2)cut=Math.round(r1/(r1+r2)*100)}
+  const split=KIND.map(([k],i)=>sum(d[k])?`<span class="k${i}" style="flex:${sum(d[k])}"></span>`:"").join("");
+  const leg=KIND.map(([k,t],i)=>`<span><i class="k${i}"></i>${t} <b>${sum(d[k])}</b></span>`).join("");
   const total=KIND.reduce((n,[k])=>n+sum(d[k]),0);
-  const split=KIND.map(([k,,col])=>`<span style="width:${sum(d[k])/total*100}%;background:${col}"></span>`).join("");
-  const leg=KIND.map(([k,t,col])=>`<span><i style="background:${col}"></i>${t} ${sum(d[k])}</span>`).join("");
-  const label=d.name!==champOf(d)?`<span class="tag">${esc(d.name.replace(champOf(d),"").trim())}</span>`:"";
-  return `<details class="deck"><summary>
-    ${crest(d)}<span class="who">${esc(champOf(d))}${label}</span>
-    <span class="date num">${md(d.date)}</span>
-    <span class="meta"><span>${esc(d.store)}</span><span>${esc(d.winner)}</span>${d.players?`<span class="num">${d.players}명</span>`:""}<span>#${String(d.no).padStart(3,"0")}</span></span>
+  return `<details class="deck" data-id="${esc(id)}" style="--c1:${dcol(a[0])};--c2:${dcol(a[1]||a[0])};--cut:${cut}%"${opened.has(id)?" open":""}><summary>
+    <span class="who">${esc(champOf(d))}${arch?`<span class="arch">${esc(arch)}</span>`:""}${no?`<span class="no">${no}</span>`:""}</span>
+    <span class="chev" aria-hidden="true">${icon("chev")}</span>
+    <span class="meta"><span>${icon("pin")}${esc(d.store)}</span>${d.winner?`<span class="win">${icon("cup")}<span class="sr">우승 </span>${esc(d.winner)}</span>`:""}${d.players?`<span>${d.players}명</span>`:""}</span>
   </summary><div class="body">
-    ${d.note?`<section class="study"><p>${esc(d.note.style)}</p><div><h3>장점</h3><ul>${d.note.pros.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><h3>주의할 점</h3><ul>${d.note.cons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><small>덱 구성과 카드 효과를 보고 정리한 참고용 분석입니다. 우승자의 해설이 아닙니다.</small></section>`:""}
+    ${d.note?`<section class="study"><p class="lead">${esc(d.note.style)}</p><div class="pc"><section><h3><span class="mk" aria-hidden="true">+</span>장점</h3><ul>${d.note.pros.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section><section><h3><span class="mk" aria-hidden="true">!</span>주의할 점</h3><ul>${d.note.cons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section></div><small>덱 구성과 카드 효과를 보고 정리한 참고용 분석입니다. 우승자의 해설이 아닙니다.</small></section>`:""}
     <dl class="facts">
       <div><dt>전설</dt><dd>${cardLink(d.legend)}</dd></div>
       <div><dt>선발 챔피언</dt><dd>${cardLink(d.champion)}</dd></div>
       <div><dt>대회</dt><dd>${esc(d.event)}${d.players?` · ${d.players}명`:""}</dd></div>
-      <div><dt>매장</dt><dd>${esc(d.store)}${d.region?` (${esc(d.region)})`:""}</dd></div>
-      <div><dt>우승자</dt><dd>${esc(d.winner)}</dd></div>
-      <div><dt>룬</dt><dd>${d.runes?Object.entries(d.runes).map(([k,v])=>`<span class="dot" style="background:${DOMAIN[k]||"#888"}"></span> ${esc(k)} ${v}`).join(" · "):doms(d).map(k=>`<span class="dot" style="background:${DOMAIN[k]||"#888"}"></span> ${esc(k)}`).join(" · ")+" (장수는 원문에 없음)"}</dd></div>
+      <div><dt>날짜</dt><dd>${esc(d.date.replace(/-/g,"."))} (${wd(d.date)})</dd></div>
+      <div><dt>매장</dt><dd>${esc(d.store)}${d.region?`<small>${esc(d.region)}</small>`:""}</dd></div>
+      <div><dt>우승자</dt><dd>${d.winner?esc(d.winner):"미상"}</dd></div>
+      ${d.set?`<div><dt>환경</dt><dd>${esc(d.set)}</dd></div>`:""}
+      <div class="wide"><dt>룬</dt><dd>${runesHtml(d)}</dd></div>
     </dl>
-    <p class="tip">카드 이름을 누르면 공식 한글 카드 이미지가 새 창으로 열립니다.</p>
-    ${curve(d)}
-    <div><div class="split" role="img" aria-label="메인 덱 구성">${split}</div><div class="legend">${leg}</div></div>
+    <div class="charts">
+      ${curve(d)}
+      <div><p class="sub-h">메인 덱 구성 <span>· 선발 챔피언 빼고 ${total}장</span></p><div class="split" role="img" aria-label="메인 덱 구성: ${KIND.map(([k,t])=>t+" "+sum(d[k])+"장").join(", ")}">${split}</div><div class="legend">${leg}</div></div>
+    </div>
+    <p class="tip">카드 이름을 누르면 공식 한글 카드 이미지가 새 창으로 열립니다. 숫자 고리는 에너지 코스트, 고리 색은 룬 영역입니다.</p>
     ${KIND.map(([k,t])=>cardList(t,d[k])).join("")}
-    ${d.bf?`<div class="cards"><h3>전장</h3><ul>${d.bf.map(b=>`<li><span>${cardLink(b)}</span></li>`).join("")}</ul></div>`:""}
-    ${d.side?cardList("사이드보드",d.side):`<p class="src">사이드보드는 원문에 없습니다.</p>`}
-    <a class="src" href="${srcUrl(d)}" target="_blank" rel="noopener">원문 글 보기 (${esc(d.set)} 국내 우승덱 #${String(d.no).padStart(3,"0")})</a>
+    ${d.bf?`<div class="cards"><h3>전장</h3><ul class="bf">${d.bf.map(b=>`<li>${cardLink(b)}</li>`).join("")}</ul></div>`:""}
+    ${d.side?cardList("사이드보드",d.side):`<p class="tip">사이드보드는 원문에 없습니다.</p>`}
+    ${d.src!=null?`<a class="src" href="${srcUrl(d)}" target="_blank" rel="noopener"><span>원문 글 보기${no?` · 국내 우승덱 ${no}`:` · 갤러리 결과 글`}</span>${icon("out")}</a>`:""}
   </div></details>`;
 }
 
-function hay(d){return[d.legend,d.name,d.champion,d.store,d.region||"",d.winner,d.event,...KIND.flatMap(([k])=>d[k].map(c=>c[0])),...(d.side||[]).map(c=>c[0]),...(d.bf||[])].join(" ").toLowerCase()}
+function hay(d){return[d.legend,d.name,d.champion,d.store,d.region||"",d.winner||"",d.event,...KIND.flatMap(([k])=>d[k].map(c=>c[0])),...(d.side||[]).map(c=>c[0]),...(d.bf||[])].join(" ").toLowerCase()}
 
 function renderList(){
-  const q=state.q.trim().toLowerCase();
+  const q=state.q.trim().toLowerCase(),on=!!(q||state.champ||state.store);
   const rows=DECKS.filter(d=>(!state.champ||champOf(d)===state.champ)&&(!state.store||d.store===state.store)&&(!q||hay(d).includes(q)));
-  $("count").textContent=rows.length===DECKS.length?`우승 덱 ${rows.length}개 · 최근 대회 순`:`${DECKS.length}개 중 ${rows.length}개`;
-  $("list").innerHTML=rows.length?rows.map(deckHtml).join(""):`<p class="empty">조건에 맞는 덱이 없습니다. 검색어나 필터를 지워 보세요.</p>`;
+  $("count").innerHTML=`<span>${on?`${DECKS.length}개 중 <b>${rows.length}개</b>`:`우승 덱 <b>${rows.length}개</b> · 최근 대회 순`}</span>${on?`<button type="button" id="clear">조건 지우기</button>`:""}`;
+  let html="",cur="";
+  rows.forEach(d=>{if(d.date!==cur){cur=d.date;html+=`<h2 class="day"><span>${md(cur)}</span><small>${wd(cur)}요일</small></h2>`}html+=deckHtml(d)});
+  $("list").innerHTML=rows.length?html:`<p class="empty">조건에 맞는 덱이 없습니다. 검색어나 조건을 지워 보세요.</p>`;
+}
+
+function syncControls(){
+  $("q").value=state.q;$("store").value=state.store;
+  document.querySelectorAll("#champ-chips .chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.k===state.champ)));
 }
 
 function bars(el,rows,max,fmt){
-  el.innerHTML=rows.map(r=>`<div class="bar"><span class="nm" title="${esc(r.name)}">${esc(r.name)}</span><span class="track">${r.recent!=null?`<span class="fill" style="width:${r.recent/max*100}%"></span><span class="fill old" style="width:${(r.n-r.recent)/max*100}%"></span>`:`<span class="fill" style="width:${r.n/max*100}%;border-radius:6px"></span>`}</span><span class="v num">${fmt(r)}</span></div>`).join("")||`<p class="empty">자료가 없습니다.</p>`;
+  el.innerHTML=rows.map(r=>`<div class="bar"><span class="nm">${r.mark||""}<span>${esc(r.name)}</span></span><span class="track">${r.recent!=null?`<span class="fill" style="width:${r.recent/max*100}%"></span><span class="fill old" style="width:${(r.n-r.recent)/max*100}%"></span>`:`<span class="fill" style="width:${r.n/max*100}%${r.color?";background:"+r.color:""}"></span>`}</span><span class="v">${fmt(r)}</span></div>`).join("")||`<p class="empty">자료가 없습니다.</p>`;
 }
 
 function cardStats(pick,top){
@@ -322,25 +466,27 @@ function cardStats(pick,top){
 function renderTrend(){
   const latest=DECKS[0].date,cut=new Date(new Date(latest)-6*864e5).toISOString().slice(0,10);
   const cm=new Map();
-  DECKS.forEach(d=>{const k=champOf(d),r=cm.get(k)||{name:k,n:0,recent:0};r.n++;if(d.date>=cut)r.recent++;cm.set(k,r)});
+  DECKS.forEach(d=>{const k=champOf(d),r=cm.get(k)||{name:k,n:0,recent:0,mark:pair(doms(d))};r.n++;if(d.date>=cut)r.recent++;cm.set(k,r)});
   const cr=[...cm.values()].sort((a,b)=>b.n-a.n||b.recent-a.recent);
   bars($("tr-champ"),cr,cr[0].n,r=>r.n+"회");
   const am=new Map();DECKS.forEach(d=>{const a=avgCost(d).avg;if(a==null)return;const k=champOf(d),r=am.get(k)||{name:k,s:0,c:0};r.s+=a;r.c++;am.set(k,r)});
-  const ar=[...am.values()].map(r=>({name:r.name,n:r.s/r.c})).sort((a,b)=>b.n-a.n);
-  bars($("tr-cost"),ar,Math.max(...ar.map(r=>r.n)),r=>r.n.toFixed(2));
+  const ar=[...am.values()].map(r=>({name:r.name,n:r.s/r.c,mark:pair(champDoms(r.name))})).sort((a,b)=>b.n-a.n);
+  bars($("tr-cost"),ar,Math.max(...ar.map(r=>r.n),1),r=>r.n.toFixed(2));
   const days=[];for(let t=new Date(DECKS[DECKS.length-1].date);t<=new Date(latest);t=new Date(+t+864e5))days.push(t.toISOString().slice(0,10));
   const show=days.slice(-14),dn=show.map(x=>DECKS.filter(d=>d.date===x).length),dm=Math.max(...dn,1);
-  $("tr-days").innerHTML=show.map((x,i)=>`<div class="day"><em class="num">${dn[i]||""}</em><div class="col${dn[i]?"":" zero"}" style="height:${dn[i]?dn[i]/dm*70:3}%"></div><small class="num">${i===0||x.endsWith("-01")?md(x):+x.slice(8)}</small></div>`).join("");
+  $("tr-days").innerHTML=show.map((x,i)=>`<div class="dcol"><em>${dn[i]||""}</em><div class="col${dn[i]?"":" zero"}" style="height:${dn[i]?dn[i]/dm*70:3}%"></div><small${x.endsWith("-01")?` class="m"`:""}>${+x.slice(8)}</small></div>`).join("");
+  $("tr-days").setAttribute("role","img");$("tr-days").setAttribute("aria-label","날짜별 우승 덱 수: "+show.map((x,i)=>md(x)+" "+dn[i]+"개").join(", "));
+  $("tr-range").textContent=show[0].replace(/-/g,".")+" ~ "+md(show[show.length-1])+" · 막대 아래 숫자는 날짜(일)입니다.";
   const mc=cardStats(d=>KIND.flatMap(([k])=>d[k]),15);
   bars($("tr-cards"),mc,DECKS.length,r=>`${r.n}덱 (${(r.copies/r.n).toFixed(1)})`);
   const withSide=DECKS.filter(d=>d.side).length,sc=cardStats(d=>d.side,10);
-  bars($("tr-side"),sc,withSide,r=>`${r.n}덱`);
+  bars($("tr-side"),sc,withSide||1,r=>`${r.n}덱`);
   const rm=new Map();let withR=0;
   DECKS.forEach(d=>{const a=doms(d);if(!a.length)return;withR++;a.forEach(k=>rm.set(k,(rm.get(k)||0)+1))});
-  bars($("tr-runes"),[...rm].map(([name,n])=>({name,n})).sort((a,b)=>b.n-a.n),withR,r=>`${r.n}덱`);
+  bars($("tr-runes"),[...rm].map(([name,n])=>({name,n,color:dcol(name),mark:`<span class="dot" style="background:${dcol(name)}"></span>`})).sort((a,b)=>b.n-a.n),withR||1,r=>`${r.n}덱`);
   const bm=new Map();let withB=0;
   DECKS.forEach(d=>{if(!d.bf)return;withB++;d.bf.forEach(k=>bm.set(k,(bm.get(k)||0)+1))});
-  bars($("tr-bf"),[...bm].map(([name,n])=>({name,n})).sort((a,b)=>b.n-a.n).slice(0,10),withB,r=>`${r.n}회`);
+  bars($("tr-bf"),[...bm].map(([name,n])=>({name,n})).sort((a,b)=>b.n-a.n).slice(0,10),withB||1,r=>`${r.n}회`);
 }
 
 function renderNews(){
@@ -349,25 +495,63 @@ function renderNews(){
   DECKS.forEach(d=>{const k=champOf(d),r=am.get(k)||{name:k,n:0,recent:0};r.n++;r.recent++;am.set(k,r)});
   NEWS.filter(n=>n.date>=from&&!DECKS.some(d=>d.date===n.date&&d.store===n.store&&champOf(d)===n.champ)).forEach(n=>{const r=am.get(n.champ)||{name:n.champ,n:0,recent:0};r.n++;am.set(n.champ,r)});
   const ar=[...am.values()].sort((a,b)=>b.n-a.n||b.recent-a.recent);
+  ar.forEach(r=>r.mark=pair(champDoms(r.name)));
   bars($("tr-all"),ar,ar[0].n,r=>r.n+"회");
-  $("tr-news").innerHTML=rows.length?`<ul class="news">${rows.map(n=>`<li><b>${esc(n.champ)}</b> · ${esc(n.store)} ${esc(n.event||"")}${n.players?` (${n.players}명)`:""}<small class="num">${md(n.date)} · 우승 ${esc(n.winner||"미상")} · <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.from)}</a></small></li>`).join("")}</ul>`:`<p class="empty">아직 모은 소식이 없습니다.</p>`;
+  $("tr-news").innerHTML=rows.length?`<ul class="news">${rows.map(n=>`<li><span class="d">${md(n.date)}</span><span class="t">${pair(champDoms(n.champ))}<b>${esc(n.champ)}</b><span>${esc(n.store)} ${esc(n.event||"")}${n.players?` (${n.players}명)`:""}</span></span><small>우승 ${esc(n.winner||"미상")} · <a href="${esc(webUrl(n.url))}" target="_blank" rel="noopener">${esc(n.from)}</a></small></li>`).join("")}</ul>`:`<p class="empty">아직 모은 소식이 없습니다.</p>`;
 }
+
 function route(){
   const v=location.hash==="#trend"?"trend":"decks";
   $("view-decks").hidden=v!=="decks";$("view-trend").hidden=v!=="trend";
-  $("tab-decks").toggleAttribute("aria-current",v==="decks");$("tab-trend").toggleAttribute("aria-current",v==="trend");
-  if(v==="decks")$("tab-decks").setAttribute("aria-current","page");else $("tab-trend").setAttribute("aria-current","page");
+  for(const k of["decks","trend"]){const t=$("tab-"+k);if(k===v)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")}
 }
 
+// 머리띠 요약
 const champs=tally(champOf),stores=tally(d=>d.store),last=DECKS[0];
+const tied=champs.filter(c=>c[1]===champs[0][1]);
 $("updated").textContent=md(last.date)+" 대회까지";
 $("checked").textContent="업데이트 "+UPDATED.replace(/-/g,".");
 $("t-decks").textContent=DECKS.length+"개";
-$("t-top").textContent=champs[0][0]+" "+champs[0][1]+"회";
-$("t-last").textContent=champOf(last)+" · "+md(last.date);
-chips($("champ-chips"),champs,"champ");chips($("store-chips"),stores,"store");
+$("tab-n").textContent=DECKS.length;
+$("t-top").textContent=champs[0][0];
+$("t-top-sub").textContent=champs[0][1]+"회"+(tied.length===2?` · ${tied[1][0]}도 ${tied[1][1]}회`:tied.length>2?` · 공동 선두 ${tied.length}명`:"");
+$("t-last").textContent=champOf(last);
+$("t-last-sub").textContent=md(last.date)+" "+wd(last.date)+"요일 · "+last.store;
+const ORDER=Object.keys(DOMAIN),dc=new Map();
+DECKS.forEach(d=>doms(d).forEach(k=>dc.set(k,(dc.get(k)||0)+1)));
+const used=ORDER.filter(k=>dc.get(k));
+$("strip").innerHTML=used.map(k=>`<span style="flex:${dc.get(k)};background:${dcol(k)}" title="${k} ${dc.get(k)}덱"></span>`).join("");
+$("strip").setAttribute("aria-label","우승 덱의 룬 영역 분포: "+used.map(k=>k+" "+dc.get(k)+"덱").join(", "));
+$("key").innerHTML=ORDER.map(k=>`<li><span class="dot" style="background:${dcol(k)}"></span>${k}</li>`).join("");
+
+// 걸러 보기
+$("champ-chips").innerHTML=[["","전체",DECKS.length],...champs.map(([k,n])=>[k,k,n])].map(([k,t,n])=>
+  `<button class="chip" type="button" data-k="${esc(k)}" aria-pressed="${state.champ===k}">${k?pair(champDoms(k)):""}${esc(t)}<b>${n}</b></button>`).join("");
+$("champ-chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;state.champ=b.dataset.k;syncControls();renderList()});
+$("store").innerHTML=`<option value="">매장 전체 (${DECKS.length})</option>`+stores.map(([k,n])=>`<option value="${esc(k)}">${esc(k)} (${n})</option>`).join("");
+$("store").addEventListener("change",e=>{state.store=e.target.value;renderList()});
 $("q").addEventListener("input",e=>{state.q=e.target.value;renderList()});
+$("count").addEventListener("click",e=>{if(!e.target.closest("#clear"))return;state.q=state.champ=state.store="";syncControls();renderList();const c=document.querySelector("#champ-chips .chip");if(c)c.focus({preventScroll:true})});
+$("list").addEventListener("toggle",e=>{const t=e.target;if(t.classList&&t.classList.contains("deck")){if(t.open)opened.add(t.dataset.id);else opened.delete(t.dataset.id)}},true);
+
 renderList();renderTrend();renderNews();route();addEventListener("hashchange",route);
+
+// 새 버전이 올라와 페이지가 다시 열릴 때 검색어·고른 조건·펼친 덱을 되살립니다.
+function restore(s){
+  if(!s||typeof s!=="object")return;
+  if(typeof s.q==="string")state.q=s.q;
+  if(champs.some(c=>c[0]===s.champ))state.champ=s.champ;
+  if(stores.some(c=>c[0]===s.store))state.store=s.store;
+  if(Array.isArray(s.open))s.open.forEach(x=>opened.add(String(x)));
+  syncControls();renderList();
+}
+try{
+  const hot=window.claude&&window.claude.hot;
+  if(hot){
+    if(hot.snapshot)hot.snapshot(()=>({q:state.q,champ:state.champ,store:state.store,open:[...opened]}));
+    if(hot.ready)hot.ready(restore);else restore(hot.data);
+  }
+}catch(e){}
 </script>
 </body>
 </html>
