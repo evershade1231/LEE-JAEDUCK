@@ -168,8 +168,12 @@ svg.i{width:1em;height:1em;flex:none}
 .cards li>span{display:flex;align-items:center;gap:9px;min-width:0}
 .cost{flex:none;display:inline-grid;place-items:center;width:27px;height:27px;border:3px solid transparent;border-radius:50%;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,var(--k1) 50%,var(--k2) 50%) border-box;font-style:normal;font-size:13.5px;font-weight:800;line-height:1;color:var(--ink)}
 .cost.none{border:2px dashed var(--line);background:none}
-.pw{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;margin-left:-3px;border-radius:5px;background:var(--ink);color:var(--card);font-style:normal;font-size:12.5px;font-weight:800;line-height:1}
-.pw.none{visibility:hidden}
+.pw{flex:none;display:inline-flex;align-items:center;gap:5px;min-width:26px;margin-left:-2px;padding:0 2px}
+.pw i{display:block;width:9px;height:9px;transform:rotate(45deg);border-radius:2px;background:var(--k1,var(--ink))}
+.keyrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:0;padding:10px 12px;border-radius:10px;background:var(--paper);font-size:14px;font-weight:500;color:var(--ink-2)}
+.keyrow>span{display:inline-flex;align-items:center;gap:8px}
+.keyrow b{font-weight:800;color:var(--ink)}
+.keyrow .pw{min-width:0;margin:0 3px}
 .qty{flex:none;min-width:2em;font-size:16.5px;font-weight:800;text-align:right}
 .qty::before{content:"×";margin-right:1px;font-size:14px;font-weight:500;color:var(--ink-2)}
 a.card{text-decoration:underline dotted;text-decoration-color:var(--ink-3);text-underline-offset:4px}
@@ -400,7 +404,7 @@ function costBadge(n){
   return e!=null?`<em class="cost" style="--k1:${dcol(dm[0])};--k2:${dcol(dm[1]||dm[0])}" title="코스트 ${e}${dm.length?" · "+esc(dm.join("·")):""}">${e}</em>`:`<em class="cost none" aria-hidden="true"></em>`;
 }
 
-function powBadge(n){const p=POW[n];return p?`<em class="pw" title="소모 파워 ${p}"><span class="sr">파워 </span>${p}</em>`:`<em class="pw none" aria-hidden="true"></em>`}
+function powBadge(n){const p=POW[n],dm=INFO[n]?INFO[n][1]:[];return p?`<span class="pw" style="--k1:${dcol(dm[0])}" title="소모 파워 ${p}"><span class="sr">파워 ${p}</span>${"<i></i>".repeat(p)}</span>`:`<span class="pw" aria-hidden="true"></span>`}
 
 function cardList(title,arr){
   if(!arr||!arr.length)return"";
@@ -440,7 +444,8 @@ function deckHtml(d){
       ${curve(d)}
       <div><p class="sub-h">메인 덱 구성 <span>· 선발 챔피언 빼고 ${total}장</span></p><div class="split" role="img" aria-label="메인 덱 구성: ${KIND.map(([k,t])=>t+" "+sum(d[k])+"장").join(", ")}">${split}</div><div class="legend">${leg}</div></div>
     </div>
-    <p class="tip">카드 이름을 누르면 공식 한글 카드 이미지가 새 창으로 열립니다. 숫자 고리는 에너지 코스트, 고리 색은 룬 영역입니다. 고리 옆 검은 네모의 숫자는 소모 파워이며, 네모가 없으면 파워를 쓰지 않는 카드입니다.</p>
+    <p class="keyrow"><span><em class="cost" style="--k1:var(--d-calm);--k2:var(--d-calm)">2</em><span><b>에너지 코스트</b> · 고리 색은 룬 영역</span></span><span><span class="pw" style="--k1:var(--d-calm)"><i></i></span><span><b>소모 파워</b> · 마름모 1개가 파워 1</span></span></p>
+    <p class="tip">마름모가 없는 카드는 파워를 쓰지 않습니다. 카드 이름을 누르면 공식 한글 카드 이미지가 새 창으로 열립니다.</p>
     ${KIND.map(([k,t])=>cardList(t,d[k])).join("")}
     ${d.bf?`<div class="cards"><h3>전장</h3><ul class="bf">${d.bf.map(b=>`<li>${cardLink(b)}</li>`).join("")}</ul></div>`:""}
     ${d.side?cardList("사이드보드",d.side):`<p class="tip">사이드보드는 원문에 없습니다.</p>`}
