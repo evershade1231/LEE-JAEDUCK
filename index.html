@@ -118,6 +118,9 @@ svg.i{width:1em;height:1em;flex:none}
 .meta{grid-column:1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;font-size:15px;font-weight:500;color:var(--ink-2)}
 .meta>span{display:inline-flex;align-items:center;gap:5px}
 .meta .win{font-weight:700;color:var(--ink)}
+.meta .ev{padding:2px 8px;border:1.5px solid var(--line);border-radius:7px;font-size:13.5px;font-weight:700;line-height:1.3;color:var(--ink)}
+.meta .ev.q{border-color:var(--ink);background:var(--ink);color:var(--card)}
+.meta .np{font-variant-numeric:tabular-nums}
 
 /* 덱 안쪽 */
 .body{display:grid;gap:20px;padding:18px 14px 20px 26px}
@@ -308,7 +311,7 @@ a.card{text-decoration:underline dotted;text-decoration-color:var(--ink-3);text-
 
 <footer class="note">
   <ul class="key" id="key" aria-label="룬 영역 색"></ul>
-  <p>덱 줄 왼쪽 띠와 점의 두 색은 그 덱 전설의 룬 영역입니다. 맨 위 색 띠는 우승 덱의 영역 분포입니다. 공식 카드 그림은 싣지 않았습니다. '2등' 표시가 있는 덱은 준우승 덱이며, 우승 횟수와 카드 통계에는 넣지 않습니다.</p>
+  <p>덱 줄 왼쪽 띠와 점의 두 색은 그 덱 전설의 룬 영역입니다. 맨 위 색 띠는 우승 덱의 영역 분포입니다. 공식 카드 그림은 싣지 않았습니다. 덱 줄의 첫 표시는 대회 종류(넥서스 나이트는 테두리, 스토어 예선은 검은 바탕)와 참가 인원입니다. '2등' 표시가 있는 덱은 준우승 덱이며, 우승 횟수와 카드 통계에는 넣지 않습니다.</p>
   <p>덱 자료 출처: 디시인사이드 리프트바운드 마이너 갤러리, SANDO 님의 「스피릿포지드 환경 국내 우승덱」 정리 글. 덱마다 원문 링크가 있습니다. 메인 덱 장수는 선발 챔피언 1장을 뺀 39장 기준입니다. 카드별 코스트와 영역은 Riftcodex 자료를 쓰는 리프트바운드 시뮬레이터(한글판)의 카드 목록에서 확인했습니다.</p>
 </footer>
 </div>
@@ -430,7 +433,7 @@ function deckHtml(d){
   return `<details class="deck" data-id="${esc(id)}" style="--c1:${dcol(a[0])};--c2:${dcol(a[1]||a[0])};--cut:${cut}%"${opened.has(id)?" open":""}><summary>
     <span class="who">${esc(champOf(d))}${arch?`<span class="arch">${esc(arch)}</span>`:""}${d.rank===2?`<span class="rk">2등</span>`:""}${no?`<span class="no">${no}</span>`:""}</span>
     <span class="chev" aria-hidden="true">${icon("chev")}</span>
-    <span class="meta"><span>${icon("pin")}${esc(d.store)}</span>${d.winner?`<span class="win">${icon("cup")}<span class="sr">${rankTag(d)} </span>${esc(d.winner)}</span>`:""}${d.players?`<span>${d.players}명</span>`:""}</span>
+    <span class="meta"><span class="ev${/예선/.test(d.event||"")?" q":""}">${esc(d.event||"대회")}</span><span class="np">${d.players?d.players+"명 참가":"인원 미공개"}</span><span>${icon("pin")}${esc(d.store)}</span>${d.winner?`<span class="win">${icon("cup")}<span class="sr">${rankTag(d)} </span>${esc(d.winner)}</span>`:""}</span>
   </summary><div class="body">
     ${d.note?`<section class="study"><p class="lead">${esc(d.note.style)}</p><div class="pc"><section><h3><span class="mk" aria-hidden="true">+</span>장점</h3><ul>${d.note.pros.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section><section><h3><span class="mk" aria-hidden="true">!</span>주의할 점</h3><ul>${d.note.cons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section></div><small>덱 구성과 카드 효과를 보고 정리한 참고용 분석입니다. 우승자의 해설이 아닙니다.</small></section>`:""}
     <dl class="facts">
@@ -535,7 +538,7 @@ $("tab-n").textContent=DECKS.length;
 $("t-top").textContent=wins[0][0];
 $("t-top-sub").textContent=wins[0][1]+"회"+(tied.length===2?` · ${tied[1][0]}도 ${tied[1][1]}회`:tied.length>2?` · 공동 선두 ${tied.length}명`:"");
 $("t-last").textContent=champOf(last);
-$("t-last-sub").textContent=md(last.date)+" "+wd(last.date)+"요일 · "+last.store;
+$("t-last-sub").textContent=md(last.date)+" "+wd(last.date)+"요일 · "+last.store+" · "+last.event+(last.players?" "+last.players+"명":"");
 const ORDER=Object.keys(DOMAIN),dc=new Map();
 DECKS.forEach(d=>doms(d).forEach(k=>dc.set(k,(dc.get(k)||0)+1)));
 const used=ORDER.filter(k=>dc.get(k));
