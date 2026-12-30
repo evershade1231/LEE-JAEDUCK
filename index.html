@@ -8,12 +8,13 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
 <style>
-/* 배치: 먹색 머리띠 아래 좁은 한 단 기록지. 덱은 대회 날짜별로 묶고, 줄 왼쪽 띠의 두 색이 그 덱의 룬 영역이다. 색은 룬 영역에만 쓰고 나머지는 먹과 종이로 둔다. */
+/* 배치: 먹색 머리띠 아래 좁은 한 단 기록지. 덱은 대회 날짜별로 묶고, 줄 왼쪽 띠의 두 색이 그 덱의 룬 영역이다. 색은 뜻이 있을 때만 쓴다: 덱에서는 룬 영역 색, 그 밖에서는 고른 것·누를 수 있는 것은 남색(accent), 스토어 예선은 금색(qual), 마감은 붉은색(bad), 대기·거의 참은 호박색(warn), 현장접수·결과는 초록(ok), 참가자 티어는 t0~t3 네 단계. 바탕은 먹과 종이 그대로 둔다. */
 :root{
   color-scheme:light;
   --paper:#eef0f5;--card:#fff;--ink:#12141d;--ink-2:#464c61;--ink-3:#7b8297;--line:#d4d8e3;--fill:#e4e7ef;
   --mast:#12141d;--mast-ink:#f6f7fa;--mast-sub:#aab1c4;--mast-line:#30364a;
   --d-fury:#d43d2f;--d-calm:#1e9160;--d-mind:#2b70d8;--d-body:#e8820f;--d-chaos:#7e4cd6;--d-order:#dba800;--d-none:#7b8297;
+  --accent:#3552cc;--accent-ink:#fff;--accent-soft:#e7ebfb;--ok:#14734a;--ok-soft:#dcf2e6;--warn:#8f5a00;--warn-soft:#fbedc8;--bad:#b3352d;--bad-soft:#fbe2df;--qual:#a86a00;--qual-ink:#fff;--t0:#d6452e;--t1:#7c5ad6;--t2:#3b82d9;--t3:#c3ccda;
   --display:"Black Han Sans","Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --body:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
 }
@@ -22,12 +23,14 @@
   --paper:#0c0e15;--card:#161923;--ink:#f2f3f8;--ink-2:#b5bbcc;--ink-3:#727990;--line:#2b3040;--fill:#232838;
   --mast:#05060a;--mast-ink:#f6f7fa;--mast-sub:#9ca3b8;--mast-line:#262b3a;
   --d-fury:#f06354;--d-calm:#37b580;--d-mind:#5597f5;--d-body:#f7a03c;--d-chaos:#a078f5;--d-order:#f2c533;--d-none:#727990;
+  --accent:#8ea2ff;--accent-ink:#0c0e15;--accent-soft:#232b55;--ok:#5fd09a;--ok-soft:#143326;--warn:#f0b541;--warn-soft:#3a2c0c;--bad:#ff8a7e;--bad-soft:#40201d;--qual:#f0b541;--qual-ink:#1a1405;--t0:#f0705a;--t1:#a78bfa;--t2:#5b9cf5;--t3:#3a4258;
 }}
 :root[data-theme="dark"]{
   color-scheme:dark;
   --paper:#0c0e15;--card:#161923;--ink:#f2f3f8;--ink-2:#b5bbcc;--ink-3:#727990;--line:#2b3040;--fill:#232838;
   --mast:#05060a;--mast-ink:#f6f7fa;--mast-sub:#9ca3b8;--mast-line:#262b3a;
   --d-fury:#f06354;--d-calm:#37b580;--d-mind:#5597f5;--d-body:#f7a03c;--d-chaos:#a078f5;--d-order:#f2c533;--d-none:#727990;
+  --accent:#8ea2ff;--accent-ink:#0c0e15;--accent-soft:#232b55;--ok:#5fd09a;--ok-soft:#143326;--warn:#f0b541;--warn-soft:#3a2c0c;--bad:#ff8a7e;--bad-soft:#40201d;--qual:#f0b541;--qual-ink:#1a1405;--t0:#f0705a;--t1:#a78bfa;--t2:#5b9cf5;--t3:#3a4258;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -304,6 +307,34 @@ a.card{text-decoration:underline dotted;text-decoration-color:var(--ink-3);text-
 .evs .ev.q{border-color:var(--ink);background:var(--ink);color:var(--card)}
 .evs a{font-weight:800;text-underline-offset:3px}
 .evs small{font-size:14px;color:var(--ink-2)}
+/* 뜻이 있는 색 */
+:focus-visible{outline-color:var(--accent)}
+.tabs a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+.tabs a[aria-current="page"] i{color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.evs a,.lnk,.news a,.day .tocal,.evs button.tm,.count button,#pl-hint a{color:var(--accent)}
+.bar .fill{background:var(--accent)}
+.bar .fill.old{background:var(--accent);opacity:.32}
+.dcol .col:not(.zero){background:var(--accent)}
+.meta .ev.q,.evs .ev.q,.cn i.q{border-color:var(--qual);background:var(--qual);color:var(--qual-ink)}
+.evs .st,.pl .st,.cmp .st{border-color:transparent}
+.st.full,.evs .st.full{background:var(--bad-soft);color:var(--bad)}
+.st.wait{background:var(--warn-soft);color:var(--warn)}
+.st.walk{background:var(--ok-soft);color:var(--ok)}
+.st.hard,.cmp .st.hard{background:var(--bad-soft);color:var(--bad)}
+.pl .st.dup{border:1.5px dashed var(--warn);background:none;color:var(--warn)}
+.near{font-weight:700;color:var(--warn)}
+.cd .rg.off,.cal-key .rg.off{color:var(--bad)}
+.cn i.r{border-color:var(--ok);color:var(--ok)}
+.cal .wk.sun,.cd.sun>b{color:var(--bad)}
+.cal .wk.sat,.cd.sat>b{color:var(--accent)}
+.cd.none>b{opacity:.55}
+.cd.today>b{background:var(--accent);color:var(--accent-ink)}
+.cd[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.tg0{background:var(--t0)}.tg1{background:var(--t1)}.tg2{background:var(--t2)}.tg3{background:var(--t3)}
+.pl .rk2.top{color:var(--accent)}
+.pl .rt small i{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;vertical-align:.02em}
+.cal-nav button:not(:disabled){color:var(--accent)}
 </style>
 </head>
 <body>
@@ -1051,9 +1082,9 @@ const isFull=e=>{const s=e.seats||"",mm=s.match(/^(\d+)\/(\d+)$/);return s==="�
 function seatsHtml(e){
   const s=e.seats||"",mm=s.match(/^(\d+)\/(\d+)$/);let h="";
   if(isFull(e))h+=` <span class="st full">마감</span>`;
-  else if(s==="대기 명단")h+=` <span class="st">대기 접수 중</span>`;
-  if(e.walkin)h+=` <span class="st">현장접수</span>`;
-  if(mm&&+mm[1]<+mm[2]&&!(e.walkin&&+mm[1]===0))h+=` · 신청 ${+mm[1]}/${+mm[2]}명`;
+  else if(s==="대기 명단")h+=` <span class="st wait">대기 접수 중</span>`;
+  if(e.walkin)h+=` <span class="st walk">현장접수</span>`;
+  if(mm&&+mm[1]<+mm[2]&&!(e.walkin&&+mm[1]===0))h+=` · ${+mm[1]/+mm[2]>=.8?`<span class="near">신청 ${+mm[1]}/${+mm[2]}명</span>`:`신청 ${+mm[1]}/${+mm[2]}명`}`;
   else if(mm&&e.walkin&&+mm[1]===0)h+=` · 정원 ${+mm[2]}명`;
   return h;
 }
@@ -1086,10 +1117,11 @@ function renderCal(){
   const[y,m]=CAL.ym.split("-").map(Number),first=new Date(y,m-1,1).getDay(),len=new Date(y,m,0).getDate(),mi=calMonths.indexOf(CAL.ym);
   $("cal-title").textContent=y+"년 "+m+"월";
   $("cal-prev").disabled=mi<=0;$("cal-next").disabled=mi>=calMonths.length-1;
-  let h=[..."일월화수목금토"].map(w=>`<span class="wk">${w}</span>`).join("")+"<span></span>".repeat(first);
+  let h=[..."일월화수목금토"].map((w,i)=>`<span class="wk${i===0?" sun":i===6?" sat":""}">${w}</span>`).join("")+"<span></span>".repeat(first);
   for(let d=1;d<=len;d++){
     const k=CAL.ym+"-"+pad2(d),ev=inMonth.filter(e=>e.date===k),nq=ev.filter(e=>/예선/.test(e.type)).length,nf=k>=today?base.filter(e=>e.date===k&&isFull(e)).length:0,nr=resultsOf(k).n;
-    h+=`<button type="button" class="cd${ev.length||nr?"":" none"}${k<today?" past":""}${k===today?" today":""}" data-d="${k}" aria-pressed="${k===CAL.day}" aria-label="${m}월 ${d}일 ${wd(k)}요일${k===today?", 오늘":""}, 대회 ${ev.length}개${ev.length?" ("+regionCount(ev).map(([r,n])=>r+" "+n+"개").join(", ")+")":""}, 그중 스토어 예선 ${nq}개${nf?", 마감 "+nf+"개":""}${nr?", 결과 "+nr+"개":""}"><b>${d}</b><span class="cn" aria-hidden="true">${regionCount(ev).map(([r,n])=>`<span class="rg">${esc(r)} <b>${n}</b></span>`).join("")}${nq?`<i class="q">예선 ${nq}</i>`:""}${nf?`<span class="rg off">마감 ${nf}</span>`:""}${nr?`<i class="r">결과 ${nr}</i>`:""}</span></button>`;
+    const dow=(first+d-1)%7;
+    h+=`<button type="button" class="cd${ev.length||nr?"":" none"}${dow===0?" sun":dow===6?" sat":""}${k<today?" past":""}${k===today?" today":""}" data-d="${k}" aria-pressed="${k===CAL.day}" aria-label="${m}월 ${d}일 ${wd(k)}요일${k===today?", 오늘":""}, 대회 ${ev.length}개${ev.length?" ("+regionCount(ev).map(([r,n])=>r+" "+n+"개").join(", ")+")":""}, 그중 스토어 예선 ${nq}개${nf?", 마감 "+nf+"개":""}${nr?", 결과 "+nr+"개":""}"><b>${d}</b><span class="cn" aria-hidden="true">${regionCount(ev).map(([r,n])=>`<span class="rg">${esc(r)} <b>${n}</b></span>`).join("")}${nq?`<i class="q">예선 ${nq}</i>`:""}${nf?`<span class="rg off">마감 ${nf}</span>`:""}${nr?`<i class="r">결과 ${nr}</i>`:""}</span></button>`;
   }
   $("cal-grid").innerHTML=h;
   const list=rows.filter(e=>e.date===CAL.day).sort((a,b)=>(a.time||"99").localeCompare(b.time||"99")||a.store.localeCompare(b.store,"ko"));
@@ -1145,7 +1177,7 @@ const tierBar=(g,label)=>`<span class="tbar" role="img" aria-label="${esc(label)
 const tierText=g=>TGROUP.map((t,i)=>t[0]+" "+g[i]+"명").join(", ")+", 순위 없음 "+g[4]+"명";
 function plRow(n,evs,waitNo,clash){
   const l=LADDER[n],h=plHistOf(n).slice(0,3);
-  return `<li><span class="rk2${l?"":" no"}">${l?"#"+l[0]:"순위 없음"}</span><span class="nm2">${esc(n)}${waitNo?`<span class="st">대기 ${waitNo}</span>`:""}${clash&&clash.length?`<span class="st dup">${esc(clash.map(md).join("·"))} 두 곳 등록</span>`:""}</span><span class="rt">${l?`${l[1]}<small>${esc(TIER[l[2]]||l[2]||"")}</small>`:""}</span><span class="sub">${l&&l[3]?`전적 ${esc(l[3])}`:""}${h.length?`${l&&l[3]?" · ":""}최근 <b>${esc([...new Set(h.map(x=>x.champ))].join("·"))}</b> — ${esc(h.map(x=>x.text).join(", "))}`:""}${evs?`${(l&&l[3])||h.length?"<br>":""}등록: ${esc(evs)}`:""}</span></li>`;
+  return `<li><span class="rk2${l?l[0]<=50?" top":"":" no"}">${l?"#"+l[0]:"순위 없음"}</span><span class="nm2">${esc(n)}${waitNo?`<span class="st wait">대기 ${waitNo}</span>`:""}${clash&&clash.length?`<span class="st dup">${esc(clash.map(md).join("·"))} 두 곳 등록</span>`:""}</span><span class="rt">${l?`${l[1]}<small><i class="tg${tgOf(n)}"></i>${esc(TIER[l[2]]||l[2]||"")}</small>`:""}</span><span class="sub">${l&&l[3]?`전적 ${esc(l[3])}`:""}${h.length?`${l&&l[3]?" · ":""}최근 <b>${esc([...new Set(h.map(x=>x.champ))].join("·"))}</b> — ${esc(h.map(x=>x.text).join(", "))}`:""}${evs?`${(l&&l[3])||h.length?"<br>":""}등록: ${esc(evs)}`:""}</span></li>`;
 }
 const plSort=(a,b)=>{const x=LADDER[a],y=LADDER[b];return(x?x[0]:1e9)-(y?y[0]:1e9)||a.localeCompare(b,"ko")};
 function renderPlayers(){
@@ -1159,7 +1191,7 @@ function renderPlayers(){
   if(!PL.ev){
     const rows=src.map(e=>{const r=ROSTERS[e.id].reg,st=plStats(r);return{e,st,dup:r.filter(n=>(clash.get(n)||[]).includes(e.date)).length}});
     const hard=Math.max(...rows.map(x=>x.st.avg||0));
-    $("pl-cmp").innerHTML=rows.map(({e,st,dup})=>`<li><button type="button" class="cmp" data-k="${e.id}"><span class="ct"><b>${md(e.date)} ${wd(e.date)} ${esc(e.store)}</b><span>${esc(placeOf(e))}${st.avg&&st.avg===hard&&rows.length>1?` <span class="st">평균 최고</span>`:""}</span></span><span class="cs"><span><small>등록</small><b>${st.n}</b></span><span><small>평균 점수</small><b>${st.avg??"–"}</b></span><span><small>50위 안</small><b>${st.top}</b></span><span><small>그마 이상</small><b>${st.g[0]}</b></span></span>${tierBar(st.g,"티어 분포: "+tierText(st.g))}${dup?`<small class="cd2">이 중 ${dup}명은 같은 날 다른 예선에도 등록 — 실제로는 한 곳만 나옵니다</small>`:""}</button></li>`).join("");
+    $("pl-cmp").innerHTML=rows.map(({e,st,dup})=>`<li><button type="button" class="cmp" data-k="${e.id}"><span class="ct"><b>${md(e.date)} ${wd(e.date)} ${esc(e.store)}</b><span>${esc(placeOf(e))}${st.avg&&st.avg===hard&&rows.length>1?` <span class="st hard">평균 최고</span>`:""}</span></span><span class="cs"><span><small>등록</small><b>${st.n}</b></span><span><small>평균 점수</small><b>${st.avg??"–"}</b></span><span><small>50위 안</small><b>${st.top}</b></span><span><small>그마 이상</small><b>${st.g[0]}</b></span></span>${tierBar(st.g,"티어 분포: "+tierText(st.g))}${dup?`<small class="cd2">이 중 ${dup}명은 같은 날 다른 예선에도 등록 — 실제로는 한 곳만 나옵니다</small>`:""}</button></li>`).join("");
   }
   let names,waits=[],title,evOf=null;
   if(PL.ev){const e=evs.find(x=>x.id===PL.ev),r=ROSTERS[PL.ev];names=[...r.reg];waits=r.wait||[];title=`${md(e.date)} ${wd(e.date)}요일 ${e.store} · 등록 ${names.length}명`;$("pl-hint").innerHTML=`${esc([e.time,placeOf(e)].filter(Boolean).join(" · "))}${seatsHtml(e)} · <a href="${evUrl(e)}" target="_blank" rel="noopener">공식 대회 페이지</a>`}
