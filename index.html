@@ -257,6 +257,27 @@ a.card{text-decoration:underline dotted;text-decoration-color:var(--ink-3);text-
 .pl .sub{grid-column:2/4;font-size:14px;color:var(--ink-2)}
 .pl .sub b{font-weight:700;color:var(--ink)}
 .pl .st{padding:1px 7px;border:1.5px solid var(--ink);border-radius:999px;font-size:12.5px;line-height:1.35}
+.pl .st.dup{border-style:dashed;font-weight:700}
+.tbar{display:flex;gap:2px;height:14px;border-radius:5px;overflow:hidden}
+.tbar i,.tleg i{display:block}
+.tg0{background:var(--ink)}.tg1{background:var(--ink-2)}.tg2{background:var(--ink-3)}.tg3{background:var(--line)}
+.tg4{background:repeating-linear-gradient(135deg,var(--ink-3) 0,var(--ink-3) 2px,var(--fill) 2px,var(--fill) 6px)}
+.ptier{display:grid;gap:8px;margin-top:10px}
+.tleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.tleg span{display:inline-flex;align-items:center;gap:6px}
+.tleg i{width:12px;height:12px;border-radius:3px}
+.tleg b{font-weight:800;color:var(--ink)}
+.cmps{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.cmp{display:grid;gap:8px;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);text-align:left}
+@media (hover:hover){.cmp:hover{border-color:var(--ink-3)}}
+.cmp .ct{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;font-size:15.5px}
+.cmp .ct b{font-weight:800}
+.cmp .ct>span{font-size:14px;color:var(--ink-2)}
+.cmp .cs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cmp .cs small{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.cmp .cs b{font-family:var(--display);font-weight:400;font-size:19px;line-height:1.2;font-variant-numeric:tabular-nums}
+.cmp .st{padding:1px 7px;border:1.5px solid var(--ink);border-radius:999px;font-size:12.5px;font-weight:800;line-height:1.35;color:var(--ink)}
+.cmp .cd2{font-size:13.5px;color:var(--ink-2)}
 .psum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 4px}
 .psum div{padding:10px 12px;border-radius:12px;background:var(--paper)}
 .psum dt{font-size:13px;font-weight:600;color:var(--ink-2)}
@@ -405,10 +426,21 @@ a.card{text-decoration:underline dotted;text-decoration-color:var(--ink-3);text-
   <div class="filters">
     <div class="chips" id="pl-chips" role="group" aria-label="스토어 예선"></div>
   </div>
+  <section class="block" id="pl-cmp-box" style="margin-top:14px">
+    <h2>예선별 참가자 수준</h2>
+    <p class="hint">등록 명단 기준입니다. 예선을 누르면 그 대회 명단으로 이동합니다.</p>
+    <ul class="cmps" id="pl-cmp"></ul>
+  </section>
   <section class="block" style="margin-top:14px">
     <h2 id="pl-title"></h2>
     <p class="hint" id="pl-hint"></p>
     <dl class="psum" id="pl-sum"></dl>
+    <div class="ptier" id="pl-tier"></div>
+    <div class="filters" style="margin:12px 0 4px">
+      <label class="field"><span class="sr">닉네임 검색</span><svg class="ic-l" aria-hidden="true"><use href="#i-search"/></svg><input class="search" id="pl-q" type="search" placeholder="닉네임 검색" autocomplete="off"></label>
+      <div class="chips" id="pl-teams" role="group" aria-label="팀"></div>
+    </div>
+    <p class="hint" id="pl-count" role="status" style="margin:6px 0 0"></p>
     <ul class="pl" id="pl-list"></ul>
   </section>
   <section class="block" id="pl-wait-box" hidden>
@@ -416,7 +448,7 @@ a.card{text-decoration:underline dotted;text-decoration-color:var(--ink-3);text-
     <p class="hint">자리가 나면 참가하게 되는 순서입니다.</p>
     <ul class="pl" id="pl-wait"></ul>
   </section>
-  <p class="tip">서울·경기에서 열리는 스토어 예선만 다룹니다(넥서스 나이트 제외). 명단은 라이엇 공식 대회 페이지에 공개된 등록 플레이어이고, 순위·점수·티어는 riftladder.com 한국 랭킹에 같은 닉네임이 있을 때만 붙였습니다. 닉네임이 같은 다른 사람이거나 팀 표기가 달라 못 맞춘 경우가 있을 수 있습니다. 등록을 받지 않았거나 아직 아무도 등록하지 않은 예선은 나오지 않습니다.</p>
+  <p class="tip">서울·경기에서 열리는 스토어 예선만 다룹니다(넥서스 나이트 제외). 팀은 닉네임 맨 앞의 영문 표기(MVM, TCS 등)로 묶었고, 같은 날 두 예선에 등록한 사람은 따로 표시했습니다. 명단은 라이엇 공식 대회 페이지에 공개된 등록 플레이어이고, 순위·점수·티어는 riftladder.com 한국 랭킹에 같은 닉네임이 있을 때만 붙였습니다. 닉네임이 같은 다른 사람이거나 팀 표기가 달라 못 맞춘 경우가 있을 수 있습니다. 등록을 받지 않았거나 아직 아무도 등록하지 않은 예선은 나오지 않습니다.</p>
 </main>
 
 <footer class="note">
@@ -1088,9 +1120,14 @@ $("cal-qual").addEventListener("click",e=>{const b=e.target.closest(".go");if(!b
 const calStep=n=>{const i=calMonths.indexOf(CAL.ym)+n;if(i<0||i>=calMonths.length)return;CAL.ym=calMonths[i];CAL.day=null;renderCal()};
 $("cal-prev").addEventListener("click",()=>calStep(-1));$("cal-next").addEventListener("click",()=>calStep(1));
 
-// 참가자 탭: 서울·경기 스토어 예선의 등록 명단을 riftladder 한국 순위 순으로 보여 줍니다.
-const PL={ev:""},TIER={Challenger:"챌린저",Grandmaster:"그랜드마스터",Master:"마스터",Diamond:"다이아몬드",Emerald:"에메랄드",Platinum:"플래티넘",Gold:"골드",Silver:"실버",Bronze:"브론즈"};
+// 참가자 탭: 서울·경기 스토어 예선의 등록 명단을 riftladder 한국 순위 순으로 보여 주고, 예선별 수준을 비교합니다.
+const PL={ev:"",team:"",q:""},TIER={Challenger:"챌린저",Grandmaster:"그랜드마스터",Master:"마스터",Diamond:"다이아몬드",Emerald:"에메랄드",Platinum:"플래티넘",Gold:"골드",Silver:"실버",Bronze:"브론즈"};
+// 티어 묶음: 막대에 쓰는 네 단계와 순위 없음.
+const TGROUP=[["챌린저·그랜드마스터",["Challenger","Grandmaster"]],["마스터",["Master"]],["다이아몬드·에메랄드",["Diamond","Emerald"]],["플래티넘 이하",["Platinum","Gold","Silver","Bronze",""]]];
+const tgOf=n=>{const l=LADDER[n];if(!l)return 4;const i=TGROUP.findIndex(g=>g[1].includes(l[2]||""));return i<0?3:i};
 const nkey=x=>String(x||"").replace(/\s+/g,"").toLowerCase();
+// 팀 표기: 닉네임 맨 앞의 2~4글자 영문 대문자·숫자 토막(MVM, TCS, AKG, T1 등).
+const teamOf=n=>{const t=String(n).trim().split(/\s+/);return t.length>1&&/^[A-Z][A-Z0-9]{1,3}$/.test(t[0])?t[0]:""};
 const plEvents=()=>EVENTS.filter(e=>ROSTERS[e.id]&&ROSTERS[e.id].reg.length).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||""));
 // 닉네임별 최근 기록: 끝난 예선의 공식 순위와 덱 북의 우승·준우승 덱, 우승 소식.
 const plHist=(()=>{const m=new Map(),add=(n,o)=>{const k=nkey(n);if(!k)return;if(!m.has(k))m.set(k,[]);m.get(k).push(o)};
@@ -1099,28 +1136,53 @@ const plHist=(()=>{const m=new Map(),add=(n,o)=>{const k=nkey(n);if(!k)return;if
   NEWS.forEach(n=>{if(n.winner&&!DECKS.some(d=>d.rank!==2&&d.date===n.date&&d.store===n.store&&champOf(d)===n.champ)&&!QRESULTS.some(q=>{const e=EVENTS.find(x=>x.id===q.id);return e&&e.date===n.date&&e.store===n.store}))add(n.winner,{date:n.date,text:`${md(n.date)} ${n.store} ${n.event} 우승`,champ:n.champ})});
   m.forEach(a=>a.sort((x,y)=>y.date.localeCompare(x.date)));return m})();
 const plHistOf=n=>{const k=nkey(n);if(plHist.has(k))return plHist.get(k);const t=String(n).trim().split(/\s+/);if(t.length>1){const k2=nkey(t.slice(1).join(""));if(plHist.has(k2))return plHist.get(k2)}for(const[kk,v]of plHist){if(kk.length>3&&kk.endsWith(k)&&kk.length-k.length<=4)return v}return[]};
-function plRow(n,evs,waitNo){
+// 같은 날 두 곳 이상에 등록한 사람: 닉네임 → 그 날짜들.
+function plClash(src){const m=new Map();src.forEach(e=>ROSTERS[e.id].reg.forEach(n=>{if(!m.has(n))m.set(n,new Map());const d=m.get(n);d.set(e.date,(d.get(e.date)||0)+1)}));const out=new Map();m.forEach((d,n)=>{const c=[...d].filter(x=>x[1]>1).map(x=>x[0]);if(c.length)out.set(n,c)});return out}
+function plStats(names){const rk=names.filter(n=>LADDER[n]),g=[0,0,0,0,0];names.forEach(n=>g[tgOf(n)]++);return{n:names.length,rk:rk.length,avg:rk.length?Math.round(rk.reduce((x,n)=>x+LADDER[n][1],0)/rk.length):null,top:rk.filter(n=>LADDER[n][0]<=50).length,g}}
+const tierBar=(g,label)=>`<span class="tbar" role="img" aria-label="${esc(label)}">${g.map((v,i)=>v?`<i class="tg${i}" style="flex:${v}"></i>`:"").join("")}</span>`;
+const tierText=g=>TGROUP.map((t,i)=>t[0]+" "+g[i]+"명").join(", ")+", 순위 없음 "+g[4]+"명";
+function plRow(n,evs,waitNo,clash){
   const l=LADDER[n],h=plHistOf(n).slice(0,3);
-  return `<li><span class="rk2${l?"":" no"}">${l?"#"+l[0]:"순위 없음"}</span><span class="nm2">${esc(n)}${waitNo?`<span class="st">대기 ${waitNo}</span>`:""}</span><span class="rt">${l?`${l[1]}<small>${esc(TIER[l[2]]||l[2]||"")}</small>`:""}</span><span class="sub">${l&&l[3]?`전적 ${esc(l[3])}`:""}${h.length?`${l&&l[3]?" · ":""}최근 <b>${esc([...new Set(h.map(x=>x.champ))].join("·"))}</b> — ${esc(h.map(x=>x.text).join(", "))}`:""}${evs?`${(l&&l[3])||h.length?"<br>":""}등록: ${esc(evs)}`:""}</span></li>`;
+  return `<li><span class="rk2${l?"":" no"}">${l?"#"+l[0]:"순위 없음"}</span><span class="nm2">${esc(n)}${waitNo?`<span class="st">대기 ${waitNo}</span>`:""}${clash&&clash.length?`<span class="st dup">${esc(clash.map(md).join("·"))} 두 곳 등록</span>`:""}</span><span class="rt">${l?`${l[1]}<small>${esc(TIER[l[2]]||l[2]||"")}</small>`:""}</span><span class="sub">${l&&l[3]?`전적 ${esc(l[3])}`:""}${h.length?`${l&&l[3]?" · ":""}최근 <b>${esc([...new Set(h.map(x=>x.champ))].join("·"))}</b> — ${esc(h.map(x=>x.text).join(", "))}`:""}${evs?`${(l&&l[3])||h.length?"<br>":""}등록: ${esc(evs)}`:""}</span></li>`;
 }
 const plSort=(a,b)=>{const x=LADDER[a],y=LADDER[b];return(x?x[0]:1e9)-(y?y[0]:1e9)||a.localeCompare(b,"ko")};
 function renderPlayers(){
-  const evs=plEvents(),today=todayStr(),up=evs.filter(e=>e.date>=today);
-  if(!evs.length){$("pl-chips").innerHTML="";$("pl-title").textContent="참가 명단";$("pl-hint").textContent="";$("pl-sum").innerHTML="";$("pl-list").innerHTML=`<li><span class="sub">아직 명단을 확인한 서울·경기 스토어 예선이 없습니다.</span></li>`;return}
+  const evs=plEvents(),today=todayStr(),up=evs.filter(e=>e.date>=today),src=up.length?up:evs;
+  if(!evs.length){$("pl-chips").innerHTML="";$("pl-cmp-box").hidden=true;$("pl-title").textContent="참가 명단";$("pl-hint").textContent="";$("pl-sum").innerHTML="";$("pl-teams").innerHTML="";$("pl-list").innerHTML=`<li><span class="sub">아직 명단을 확인한 서울·경기 스토어 예선이 없습니다.</span></li>`;return}
   if(PL.ev&&!evs.some(e=>e.id===PL.ev))PL.ev="";
-  $("pl-chips").innerHTML=[["","전체 예선"],...(up.length?up:evs).map(e=>[e.id,`${md(e.date)} ${e.store}`,ROSTERS[e.id].reg.length])].map(([k,t,n])=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${k===PL.ev}">${esc(t)}${n!=null?`<b>${n}</b>`:""}</button>`).join("");
-  const src=up.length?up:evs;let names,waits=[],title,evOf=null;
+  const clash=plClash(src);
+  $("pl-chips").innerHTML=[["","전체 예선"],...src.map(e=>[e.id,`${md(e.date)} ${e.store}`,ROSTERS[e.id].reg.length])].map(([k,t,n])=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${k===PL.ev}">${esc(t)}${n!=null?`<b>${n}</b>`:""}</button>`).join("");
+  // 예선별 비교: 등록 인원, 평균 점수, 한국 50위 안, 상위 티어, 같은 날 다른 예선에도 등록한 사람.
+  $("pl-cmp-box").hidden=!!PL.ev;
+  if(!PL.ev){
+    const rows=src.map(e=>{const r=ROSTERS[e.id].reg,st=plStats(r);return{e,st,dup:r.filter(n=>(clash.get(n)||[]).includes(e.date)).length}});
+    const hard=Math.max(...rows.map(x=>x.st.avg||0));
+    $("pl-cmp").innerHTML=rows.map(({e,st,dup})=>`<li><button type="button" class="cmp" data-k="${e.id}"><span class="ct"><b>${md(e.date)} ${wd(e.date)} ${esc(e.store)}</b><span>${esc(placeOf(e))}${st.avg&&st.avg===hard&&rows.length>1?` <span class="st">평균 최고</span>`:""}</span></span><span class="cs"><span><small>등록</small><b>${st.n}</b></span><span><small>평균 점수</small><b>${st.avg??"–"}</b></span><span><small>50위 안</small><b>${st.top}</b></span><span><small>그마 이상</small><b>${st.g[0]}</b></span></span>${tierBar(st.g,"티어 분포: "+tierText(st.g))}${dup?`<small class="cd2">이 중 ${dup}명은 같은 날 다른 예선에도 등록 — 실제로는 한 곳만 나옵니다</small>`:""}</button></li>`).join("");
+  }
+  let names,waits=[],title,evOf=null;
   if(PL.ev){const e=evs.find(x=>x.id===PL.ev),r=ROSTERS[PL.ev];names=[...r.reg];waits=r.wait||[];title=`${md(e.date)} ${wd(e.date)}요일 ${e.store} · 등록 ${names.length}명`;$("pl-hint").innerHTML=`${esc([e.time,placeOf(e)].filter(Boolean).join(" · "))}${seatsHtml(e)} · <a href="${evUrl(e)}" target="_blank" rel="noopener">공식 대회 페이지</a>`}
-  else{const m=new Map();src.forEach(e=>ROSTERS[e.id].reg.forEach(n=>{if(!m.has(n))m.set(n,[]);m.get(n).push(md(e.date)+" "+e.store)}));names=[...m.keys()];evOf=m;title=`서울·경기 스토어 예선 ${src.length}곳 · 등록 ${names.length}명`;$("pl-hint").textContent="예정된 예선에 한 번이라도 등록한 사람을 한국 순위 순으로 모았습니다. 위의 예선을 누르면 그 대회 명단만 나옵니다."}
+  else{const m=new Map();src.forEach(e=>ROSTERS[e.id].reg.forEach(n=>{if(!m.has(n))m.set(n,[]);m.get(n).push(md(e.date)+" "+e.store)}));names=[...m.keys()];evOf=m;title=`서울·경기 스토어 예선 ${src.length}곳 · 등록 ${names.length}명`;$("pl-hint").textContent="예정된 예선에 한 번이라도 등록한 사람을 한국 순위 순으로 모았습니다."}
   names.sort(plSort);
-  const rk=names.filter(n=>LADDER[n]),avg=rk.length?Math.round(rk.reduce((x,n)=>x+LADDER[n][1],0)/rk.length):null,top=rk.filter(n=>LADDER[n][0]<=50).length;
+  const st=plStats(names);
   $("pl-title").textContent=title;
-  $("pl-sum").innerHTML=`<div><dt>순위 확인</dt><dd>${rk.length}/${names.length}명</dd></div><div><dt>평균 점수</dt><dd>${avg??"–"}</dd></div><div><dt>한국 50위 안</dt><dd>${top}명</dd></div>`;
-  $("pl-list").innerHTML=names.map(n=>plRow(n,evOf?evOf.get(n).join(", "):"")).join("");
-  $("pl-wait-box").hidden=!waits.length;$("pl-wait").innerHTML=waits.map((n,i)=>plRow(n,"",i+1)).join("");
+  $("pl-sum").innerHTML=`<div><dt>순위 확인</dt><dd>${st.rk}/${st.n}</dd></div><div><dt>평균 점수</dt><dd>${st.avg??"–"}</dd></div><div><dt>한국 50위 안</dt><dd>${st.top}명</dd></div>`;
+  $("pl-tier").innerHTML=tierBar(st.g,"티어 분포: "+tierText(st.g))+`<span class="tleg">${TGROUP.map((t,i)=>`<span><i class="tg${i}"></i>${t[0]} <b>${st.g[i]}</b></span>`).join("")}<span><i class="tg4"></i>순위 없음 <b>${st.g[4]}</b></span></span>`;
+  // 팀별 묶음
+  const tm=new Map();names.forEach(n=>{const t=teamOf(n);if(t)tm.set(t,(tm.get(t)||0)+1)});
+  const teams=[...tm].filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  if(PL.team&&!teams.some(t=>t[0]===PL.team))PL.team="";
+  $("pl-teams").innerHTML=teams.length?[["","팀 전체"],...teams].map(([k,n])=>`<button class="chip" type="button" data-t="${esc(k)}" aria-pressed="${k===PL.team}">${esc(k||"팀 전체")}${k?`<b>${n}</b>`:""}</button>`).join(""):"";
+  const q=nkey(PL.q),shown=names.filter(n=>(!PL.team||teamOf(n)===PL.team)&&(!q||nkey(n).includes(q)));
+  $("pl-count").textContent=PL.team||q?`${names.length}명 중 ${shown.length}명`:"";
+  $("pl-list").innerHTML=shown.length?shown.map(n=>plRow(n,evOf?evOf.get(n).join(", "):"",0,clash.get(n))).join(""):`<li><span class="sub">조건에 맞는 참가자가 없습니다.</span></li>`;
+  const ws=waits.filter(n=>(!PL.team||teamOf(n)===PL.team)&&(!q||nkey(n).includes(q)));
+  $("pl-wait-box").hidden=!ws.length;$("pl-wait").innerHTML=ws.map(n=>plRow(n,"",waits.indexOf(n)+1,clash.get(n))).join("");
   $("pl-hint").insertAdjacentHTML("beforeend",` <span style="display:block;margin-top:4px">명단 ${md(ROSTERS_AT.slice(0,10))} ${ROSTERS_AT.slice(11,16)} 확인 · 순위·점수는 riftladder.com 한국 랭킹 ${md(LADDER_AT)} 자료</span>`);
 }
 $("pl-chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;PL.ev=b.dataset.k;renderPlayers()});
+$("pl-cmp").addEventListener("click",e=>{const b=e.target.closest(".cmp");if(!b)return;PL.ev=b.dataset.k;renderPlayers();$("pl-title").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
+$("pl-teams").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;PL.team=b.dataset.t;renderPlayers()});
+$("pl-q").addEventListener("input",e=>{PL.q=e.target.value;renderPlayers()});
 
 function route(){
   const v={"#trend":"trend","#cal":"cal","#players":"players"}[location.hash]||"decks";
