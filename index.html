@@ -64,7 +64,7 @@ svg.i{width:1em;height:1em;flex:none}
 .strip span{display:block;min-width:2px}
 
 .wrap{max-width:760px;margin:0 auto;padding:16px 16px 96px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 16px;padding:4px;border-radius:14px;background:var(--fill)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 16px;padding:4px;border-radius:14px;background:var(--fill)}
 .tabs a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:10px;font-size:16px;font-weight:700;text-decoration:none;color:var(--ink-2)}
 .tabs a[aria-current="page"]{background:var(--ink);color:var(--card)}
 .tabs i{font-style:normal;font-size:13px;font-weight:700;line-height:1.5;padding:0 8px;border-radius:999px;background:var(--card);color:var(--ink-2)}
@@ -244,6 +244,23 @@ a.card{text-decoration:underline dotted;text-decoration-color:var(--ink-3);text-
 .evs button.tm small{font-family:var(--body);font-size:13px;font-weight:600;text-decoration:none}
 .evs .t>span:last-child{font-variant-numeric:tabular-nums;color:var(--ink-2)}
 .more summary{padding:12px 0;font-size:15px;font-weight:700;cursor:pointer;border-top:1px solid var(--line)}
+@media (max-width:480px){.tabs a{gap:5px;font-size:15px}.tabs i{padding:0 6px;font-size:12px}}
+.pl{margin:0;padding:0;list-style:none}
+.pl li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.pl li:last-child{border-bottom:0}
+.pl .rk2{grid-row:1/3;align-self:start;font-family:var(--display);font-weight:400;font-size:18px;line-height:1.4;font-variant-numeric:tabular-nums}
+.pl .rk2.no{font-family:var(--body);font-size:13px;font-weight:600;color:var(--ink-3)}
+.pl .nm2{min-width:0;font-weight:800;overflow-wrap:anywhere}
+.pl .nm2 .st{margin-left:6px;font-weight:800}
+.pl .rt{font-variant-numeric:tabular-nums;font-weight:800;text-align:right;white-space:nowrap}
+.pl .rt small{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.pl .sub{grid-column:2/4;font-size:14px;color:var(--ink-2)}
+.pl .sub b{font-weight:700;color:var(--ink)}
+.pl .st{padding:1px 7px;border:1.5px solid var(--ink);border-radius:999px;font-size:12.5px;line-height:1.35}
+.psum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 4px}
+.psum div{padding:10px 12px;border-radius:12px;background:var(--paper)}
+.psum dt{font-size:13px;font-weight:600;color:var(--ink-2)}
+.psum dd{margin:2px 0 0;font-family:var(--display);font-size:20px;line-height:1.2}
 .cn i.r{border-style:dashed;border-color:var(--ink-2);background:none;color:var(--ink)}
 .lnk{border:0;padding:0;background:none;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .day .tocal{font-family:var(--body);font-size:14px;font-weight:700;text-underline-offset:3px;padding:6px 0}
@@ -295,6 +312,7 @@ a.card{text-decoration:underline dotted;text-decoration-color:var(--ink-3);text-
   <a href="#decks" id="tab-decks">덱 목록<i id="tab-n"></i></a>
   <a href="#trend" id="tab-trend">동향</a>
   <a href="#cal" id="tab-cal">일정</a>
+  <a href="#players" id="tab-players">참가자</a>
 </nav>
 
 <main id="view-decks">
@@ -383,6 +401,24 @@ a.card{text-decoration:underline dotted;text-decoration-color:var(--ink-3);text-
   <p class="tip">라이엇 공식 대회 찾기에 등록된 넥서스 나이트와 스토어 예선입니다. 수도권·대구·광주·제주를 기준으로 공식 대회 찾기가 보여 주는 범위(각 100 km 남짓)를 매일 다시 확인해 반영합니다. 강원 동해안처럼 그 범위 밖인 곳은 빠질 수 있습니다. 시작 시각은 공식 페이지에 적힌 그대로입니다.</p>
 </main>
 
+<main id="view-players" hidden>
+  <div class="filters">
+    <div class="chips" id="pl-chips" role="group" aria-label="스토어 예선"></div>
+  </div>
+  <section class="block" style="margin-top:14px">
+    <h2 id="pl-title"></h2>
+    <p class="hint" id="pl-hint"></p>
+    <dl class="psum" id="pl-sum"></dl>
+    <ul class="pl" id="pl-list"></ul>
+  </section>
+  <section class="block" id="pl-wait-box" hidden>
+    <h2>대기 명단</h2>
+    <p class="hint">자리가 나면 참가하게 되는 순서입니다.</p>
+    <ul class="pl" id="pl-wait"></ul>
+  </section>
+  <p class="tip">서울·경기에서 열리는 스토어 예선만 다룹니다(넥서스 나이트 제외). 명단은 라이엇 공식 대회 페이지에 공개된 등록 플레이어이고, 순위·점수·티어는 riftladder.com 한국 랭킹에 같은 닉네임이 있을 때만 붙였습니다. 닉네임이 같은 다른 사람이거나 팀 표기가 달라 못 맞춘 경우가 있을 수 있습니다. 등록을 받지 않았거나 아직 아무도 등록하지 않은 예선은 나오지 않습니다.</p>
+</main>
+
 <footer class="note">
   <ul class="key" id="key" aria-label="룬 영역 색"></ul>
   <p>덱 줄 왼쪽 띠와 점의 두 색은 그 덱 전설의 룬 영역입니다. 맨 위 색 띠는 우승 덱의 영역 분포입니다. 공식 카드 그림은 싣지 않았습니다. 덱 줄의 첫 표시는 대회 종류(넥서스 나이트는 테두리, 스토어 예선은 검은 바탕)와 참가 인원입니다. '2등' 표시가 있는 덱은 준우승 덱이며, 우승 횟수와 카드 통계에는 넣지 않습니다.</p>
@@ -445,6 +481,114 @@ const NEWS=[
 {"date":"2026-12-18","store":"트레이너스","event":"넥서스 나이트","players":11,"winner":"김서버","champ":"이렐리아","from":"X @trainers_card","url":"https://x.com/trainers_card/status/2133923700483227782"},
 {"date":"2026-12-16","store":"꾸러기 카드샵","event":"넥서스 나이트","players":16,"winner":"친절한복자씌","champ":"아지르","from":"X @kkureogi13","url":"https://x.com/kkureogi13/status/2133197251841503366"},
 {"date":"2026-12-09","store":"카드빈","event":"넥서스 나이트","players":6,"winner":"김도학","champ":"미스 포츈","from":"X @cardbean1","url":"https://x.com/cardbean1"}
+];
+// 참가자 탭 자료. ROSTERS: 서울·경기 스토어 예선의 공식 대회 페이지에 공개된 등록 명단(reg)과 대기 명단(wait), 키는 EVENTS의 id. ROSTERS_AT은 명단을 확인한 한국 시간.
+const ROSTERS_AT="2026-12-30 12:20";
+const ROSTERS={
+"117834948040309889":{"reg":["AKG realname","Dre4t","ELnnn","hercoolvery","iAmZeGinger","META","Monkey","Nuguri","Palmblad","Pesante","QuAcK","Rocosi","sucle","TCS Logicpark","Zhuge","감자튀김볶음밥","고요한바다","단 데","밥 실","사 은","살려다오","시야의구석쇠퇴하는소리","자근 하망","정한슬시호","지니야","초보겜블러","초콜릿 젤리","카 신","토마토는토메이토","패 트","프렐요드"],"wait":[]},
+"117840377840676180":{"reg":["AKG realname","constellar","G G E Z","GoldPlay","Gyuwon","MVM Jongzoo","MVM QGD","MVM SANDO","MVM TAEBI","MVM 국산카서스","MVM 꿀먹은병아리","Palmblad","QuAcK","rubik","SaltyFrosty","SGTG","SOGA","TCS Albatross","TCS baE","TCS HDBY","TCS Logicpark","Traktan","건우 더 그레이트","대학수능실험","도란으","메론소다","므벵스","신림역물주먹","정한슬시호","제라마","천안골목대장","프렐요드"],"wait":["Zhuge","복숭아짱조음","patience","Rudder","오데마 삐게","sucle","Nuguri","초보겜블러"]},
+"117845600398191617":{"reg":["거럴호럴","Fiate","Gyuwon","iAmZeGinger","Kagura","Lachata","Luminia","MVM WolfandFox","MVM 현자의물약","Nuguri","Palmblad","patience","QuAcK","Rudder","sucle","TCS baE","TCS Logicpark","TopdeckDiff","Z1Tu","Zhuge","근굥십","기름돌이","대학수능실험","룬테라 이야기","모지기","복숭아짱조음","붐붐 볼케이노","오타쿠 아님","일리1","잼잼칩","정한슬시호","초보겜블러"],"wait":[]},
+"117846559643177508":{"reg":["36590772del","constellar","HooDBoY","iAmZeGinger","Kagura","KDH","Luminia","Nuguri","Palmblad","patience","Rudder","SaltyFrosty","SaySinonAgain","scratchy","SOGA","Talonflame","TCS Albatross","TCS baE","TCS Logicpark","Traktan","Zhuge","강남사는데니","건우 더 그레이트","또 봉","뜨개실","모지기","바나나맛슬립요정","붐붐 볼케이노","오데마 삐게","잼잼칩","정한슬시호","프렐요드"],"wait":["엄살킹","ELnnn","ChoiJaeWoong","SGTG","nameslam","OFF Equilibrium","shoker","Arcane Camille","자근 하망","스포츠게임","Roar","Lars","리 바","근굥십","Yammy Asparagus","복숭아짱조음"]},
+"117840397933603149":{"reg":["GoldPlay","Gyuwon","MVM Jongzoo","MVM QGD","MVM SANDO","MVM TAEBI","MVM WolfandFox","MVM 꿀먹은병아리","MVM 현자의물약","Palmblad","patience","Recovery","Rudder","SOGA","TCS Albatross","TCS baE","TCS HDBY","TCS Logicpark","Traktan","Zhuge","건우 더 그레이트","노진구","대학수능실험","도란으","므벵스","복숭아짱조음","세 륙","신림역물주먹","아기블루베리","정한슬시호","천안골목대장","프렐요드"],"wait":["Lachata","잼잼칩","Nuguri","sucle","인간사냥꾼별이","Luminia","모지기","스포츠게임"]},
+"117845613550808111":{"reg":["Dre4t","Fiate","Hide on bush","Hide on yuumi","Kagura","Lachata","Luminia","META","monty0hm","Nuguri","Palmblad","patience","Rudder","sucle","Talonflame","TCS Albatross","TCS baE","TCS Logicpark","TopdeckDiff","Zhuge","대학수능실험","모지기","별처럼에스더","붐붐 볼케이노","스포츠게임","오타쿠 아님","일리1","잼잼칩","정한슬시호","초보겜블러","초초로","헤즈볼라"],"wait":[]},
+"117834958053012338":{"reg":["AKG realname","Dre4t","ELnnn","fdchasa","Fmari","hercoolvery","iAmZeGinger","JusTForYou","META","Nuguri","Palmblad","Pesante","sucle","TCS baE","TCS Logicpark","Zhuge","고요한바다","근굥십","노재영","단 데","밥 실","윤리학","자근 하망","정한슬시호","초초로","초콜릿 젤리","카 신","평택석정공원화성파크드림"],"wait":[]}
+};
+// 닉네임: [한국 순위, 점수(레이팅), 티어, 전적 승-패-무]. riftladder.com 한국 랭킹 화면을 저장해 보내 주신 자료에서 위 명단에 있는 닉네임만 맞춰 넣은 것. LADDER_AT은 그 자료의 날짜.
+const LADDER_AT="2026-12-30";
+const LADDER={
+"Palmblad":[3,2117,"Challenger",""],
+"TCS Logicpark":[5,2082,"Challenger","179-45-13"],
+"정한슬시호":[15,1989,"Grandmaster","30-10-0"],
+"JusTForYou":[18,1975,"Grandmaster","37-12-2"],
+"MVM 국산카서스":[35,1924,"Grandmaster","101-29-8"],
+"TCS Albatross":[37,1919,"Grandmaster","143-67-8"],
+"TCS baE":[39,1909,"Master","136-69-6"],
+"Rocosi":[48,1893,"Master","43-20-5"],
+"shoker":[53,1886,"Master","27-8-2"],
+"HooDBoY":[61,1875,"Master","78-55-6"],
+"SaltyFrosty":[62,1874,"Master","58-27-4"],
+"rubik":[64,1872,"Master","21-8-0"],
+"SOGA":[67,1868,"Master","38-22-7"],
+"메론소다":[70,1859,"Master","25-15-5"],
+"일리1":[71,1857,"Master","65-37-6"],
+"Zhuge":[75,1854,"Master","36-25-11"],
+"KDH":[86,1841,"Master","126-58-12"],
+"건우 더 그레이트":[94,1836,"Diamond","133-68-11"],
+"모지기":[96,1834,"Diamond","22-14-0"],
+"Talonflame":[97,1832,"Diamond","22-13-3"],
+"Hide on bush":[100,1828,"Diamond","46-25-3"],
+"Rudder":[107,1821,"Diamond","38-27-2"],
+"복숭아짱조음":[126,1793,"Diamond","41-31-2"],
+"Lachata":[133,1781,"Diamond","97-38-13"],
+"Kagura":[136,1778,"Diamond","55-41-2"],
+"Monkey":[142,1771,"Diamond","37-19-1"],
+"기름돌이":[146,1769,"Diamond","37-21-0"],
+"Roar":[149,1766,"Diamond","25-22-0"],
+"대학수능실험":[154,1754,"Diamond","71-44-6"],
+"토마토는토메이토":[156,1753,"Diamond","14-11-1"],
+"MVM 꿀먹은병아리":[159,1748,"Diamond","67-48-9"],
+"오데마 삐게":[161,1747,"Diamond","66-40-2"],
+"TCS HDBY":[166,1742,"Emerald","18-14-1"],
+"Recovery":[180,1731,"Emerald","102-60-2"],
+"Nuguri":[183,1724,"Emerald","57-37-10"],
+"세 륙":[184,1722,"Emerald","17-10-1"],
+"인간사냥꾼별이":[191,1713,"Emerald","26-17-1"],
+"nameslam":[208,1700,"Emerald","58-57-6"],
+"도란으":[211,1699,"Emerald","69-60-6"],
+"므벵스":[213,1698,"Emerald","23-16-1"],
+"아기블루베리":[217,1696,"Emerald","17-13-0"],
+"리 바":[219,1694,"Emerald","35-36-6"],
+"MVM 현자의물약":[230,1684,"Emerald","32-24-6"],
+"ChoiJaeWoong":[240,1679,"Emerald","46-45-2"],
+"감자튀김볶음밥":[244,1677,"Emerald","27-27-2"],
+"iAmZeGinger":[249,1673,"Emerald","57-32-2"],
+"SaySinonAgain":[253,1671,"Emerald","28-18-7"],
+"붐붐 볼케이노":[256,1669,"Emerald","25-10-1"],
+"프렐요드":[263,1666,"Emerald","64-53-2"],
+"Fiate":[283,1649,"Platinum","30-23-1"],
+"MVM Jongzoo":[286,1648,"Platinum","23-24-2"],
+"단 데":[286,1648,"Platinum","11-11-4"],
+"MVM SANDO":[298,1644,"Platinum","72-54-4"],
+"Lars":[302,1642,"Platinum","81-68-6"],
+"GoldPlay":[307,1639,"Platinum","27-31-1"],
+"TopdeckDiff":[317,1632,"Platinum","60-68-1"],
+"Traktan":[317,1632,"Platinum","82-80-4"],
+"거럴호럴":[317,1632,"Platinum","30-35-2"],
+"사 은":[317,1632,"Platinum","71-57-6"],
+"자근 하망":[340,1618,"Platinum","18-21-4"],
+"sucle":[346,1612,"Platinum","48-46-3"],
+"OFF Equilibrium":[369,1595,"Platinum","29-27-2"],
+"밥 실":[374,1586,"Platinum","23-26-4"],
+"살려다오":[378,1582,"Platinum","44-39-4"],
+"초보겜블러":[388,1574,"Platinum","59-69-3"],
+"평택석정공원화성파크드림":[402,1560,"Gold","42-47-4"],
+"Arcane Camille":[404,1559,"Gold","41-27-6"],
+"Gyuwon":[411,1556,"Gold","26-22-2"],
+"제라마":[424,1543,"Gold","32-44-0"],
+"Luminia":[440,1532,"Gold","15-19-1"],
+"헤즈볼라":[446,1528,"Gold","21-22-0"],
+"constellar":[467,1514,"Gold","28-48-3"],
+"별처럼에스더":[502,1481,"Gold","38-70-5"],
+"지니야":[511,1474,"Silver","21-32-1"],
+"Pesante":[545,1443,"Silver","53-97-3"],
+"36590772del":[551,1437,"Silver","18-25-7"],
+"scratchy":[566,1424,"Silver","10-17-1"],
+"초콜릿 젤리":[571,1411,"Silver","23-57-6"],
+"뜨개실":[583,1400,"Silver","39-59-3"],
+"고요한바다":[592,1388,"Silver","13-33-3"],
+"잼잼칩":[597,1380,"Silver","44-90-3"],
+"Dre4t":[605,1364,"Silver","18-33-0"],
+"hercoolvery":[605,1364,"Silver","6-32-3"],
+"엄살킹":[627,1329,"Bronze","7-19-3"],
+"근굥십":[631,1317,"Bronze","10-18-0"],
+"fdchasa":[632,1315,"Bronze","16-46-4"],
+"윤리학":[636,1312,"Bronze","7-19-1"],
+"강남사는데니":[642,1296,"Bronze","11-29-1"],
+"META":[643,1294,"Bronze","20-38-2"]
+};
+// 끝난 스토어 예선의 공식 순위(스위스 라운드): [순위, 닉네임, 전설, 전적, 기권 1]. id는 EVENTS의 id.
+const QRESULTS=[
+{"id":"117823151463045059","rows":[[1,"정한슬시호","아지르","5-0-0",0],[2,"건우 더 그레이트","이렐리아","4-1-0",0],[3,"대학수능실험","카이사","4-1-0",0],[4,"링고 로드어게인","렉사이","4-1-0",0],[5,"T1 LS","루시안","4-1-0",0],[6,"Rocosi","아지르","4-1-0",0],[7,"그때아이스티는내맛최애였잖아","마스터 이","3-2-0",0],[8,"존박명박산다라박","이렐리아","3-2-0",0],[9,"맛재욱","드레이븐","3-2-0",1],[10,"토오나","애니","3-2-0",0],[11,"또 봉","마스터 이","3-2-0",0],[12,"MVM WolfandFox","드레이븐","3-2-0",0],[13,"김종구","빅토르","3-2-0",0],[14,"ShrimpVicious","빅토르","3-2-0",0],[15,"티모의심리학","드레이븐","3-2-0",0],[16,"MVM 현자의물약","아지르","2-1-2",0],[17,"똘이는딸기좋아해","아지르","2-1-2",0],[18,"Kagura","이렐리아","2-3-0",1],[19,"윽 판","아지르","2-2-0",1],[20,"MVM QGD","이즈리얼","2-3-0",0],[21,"복숭아짱조음","루시안","2-3-0",0],[22,"호지리","이렐리아","2-3-0",1],[23,"Fruit","이렐리아","2-3-0",1],[24,"WooDae","드레이븐","1-2-1",1],[25,"올라잇정신","애니","1-2-1",1],[26,"Autumn","이렐리아","1-3-1",0],[27,"TCS Albatross","애니","1-2-1",1],[28,"Narak","아지르","1-3-0",1],[29,"Adovi","이렐리아","1-3-0",1],[30,"김치게이머즈","오른","1-3-0",1],[31,"세이크리드","피오라","1-2-0",1],[32,"필승필패","아지르","1-2-0",1],[33,"patience","다리우스","1-2-0",1],[34,"Chanson for you","이즈리얼","0-4-0",1],[35,"MVM SANDO","피오라","0-3-0",1],[36,"TCS HDBY","이즈리얼","0-3-0",1]]}
 ];
 // 공식 대회 일정. 일정 탭의 달력에 쓰입니다(time: 시작 시각, area: 시·구, region: 서울·경기 등 달력 칸에 세는 지역, seats: 신청 인원/정원 또는 마감·대기 명단, walkin: 현장접수, note: 덧붙일 말 — 없어도 됨). 끝난 대회는 공식 대회 찾기에서 검색되지 않으므로, 예정 대회일 때 id를 적어 두었다가 결과를 넣을 때 https://playriftbound.com/ko-KR/events/<id> 의 명단 탭에서 참가 인원을 확인합니다. 새 대회는 맨 위에 한 줄로 추가합니다.
 const EVENTS=[
@@ -944,9 +1088,43 @@ $("cal-qual").addEventListener("click",e=>{const b=e.target.closest(".go");if(!b
 const calStep=n=>{const i=calMonths.indexOf(CAL.ym)+n;if(i<0||i>=calMonths.length)return;CAL.ym=calMonths[i];CAL.day=null;renderCal()};
 $("cal-prev").addEventListener("click",()=>calStep(-1));$("cal-next").addEventListener("click",()=>calStep(1));
 
+// 참가자 탭: 서울·경기 스토어 예선의 등록 명단을 riftladder 한국 순위 순으로 보여 줍니다.
+const PL={ev:""},TIER={Challenger:"챌린저",Grandmaster:"그랜드마스터",Master:"마스터",Diamond:"다이아몬드",Emerald:"에메랄드",Platinum:"플래티넘",Gold:"골드",Silver:"실버",Bronze:"브론즈"};
+const nkey=x=>String(x||"").replace(/\s+/g,"").toLowerCase();
+const plEvents=()=>EVENTS.filter(e=>ROSTERS[e.id]&&ROSTERS[e.id].reg.length).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||""));
+// 닉네임별 최근 기록: 끝난 예선의 공식 순위와 덱 북의 우승·준우승 덱, 우승 소식.
+const plHist=(()=>{const m=new Map(),add=(n,o)=>{const k=nkey(n);if(!k)return;if(!m.has(k))m.set(k,[]);m.get(k).push(o)};
+  QRESULTS.forEach(q=>{const e=EVENTS.find(x=>x.id===q.id);if(!e)return;q.rows.forEach(r=>add(r[1],{date:e.date,text:`${md(e.date)} ${e.store} 예선 ${r[0]}위 (${r[3]}${r[4]?", 기권":""})`,champ:r[2]}))});
+  DECKS.forEach(d=>{if(d.winner&&!QRESULTS.some(q=>{const e=EVENTS.find(x=>x.id===q.id);return e&&e.date===d.date&&e.store===d.store}))add(d.winner,{date:d.date,text:`${md(d.date)} ${d.store} ${d.event} ${d.rank===2?"준우승":"우승"}`,champ:champOf(d)})});
+  NEWS.forEach(n=>{if(n.winner&&!DECKS.some(d=>d.rank!==2&&d.date===n.date&&d.store===n.store&&champOf(d)===n.champ)&&!QRESULTS.some(q=>{const e=EVENTS.find(x=>x.id===q.id);return e&&e.date===n.date&&e.store===n.store}))add(n.winner,{date:n.date,text:`${md(n.date)} ${n.store} ${n.event} 우승`,champ:n.champ})});
+  m.forEach(a=>a.sort((x,y)=>y.date.localeCompare(x.date)));return m})();
+const plHistOf=n=>{const k=nkey(n);if(plHist.has(k))return plHist.get(k);const t=String(n).trim().split(/\s+/);if(t.length>1){const k2=nkey(t.slice(1).join(""));if(plHist.has(k2))return plHist.get(k2)}for(const[kk,v]of plHist){if(kk.length>3&&kk.endsWith(k)&&kk.length-k.length<=4)return v}return[]};
+function plRow(n,evs,waitNo){
+  const l=LADDER[n],h=plHistOf(n).slice(0,3);
+  return `<li><span class="rk2${l?"":" no"}">${l?"#"+l[0]:"순위 없음"}</span><span class="nm2">${esc(n)}${waitNo?`<span class="st">대기 ${waitNo}</span>`:""}</span><span class="rt">${l?`${l[1]}<small>${esc(TIER[l[2]]||l[2]||"")}</small>`:""}</span><span class="sub">${l&&l[3]?`전적 ${esc(l[3])}`:""}${h.length?`${l&&l[3]?" · ":""}최근 <b>${esc([...new Set(h.map(x=>x.champ))].join("·"))}</b> — ${esc(h.map(x=>x.text).join(", "))}`:""}${evs?`${(l&&l[3])||h.length?"<br>":""}등록: ${esc(evs)}`:""}</span></li>`;
+}
+const plSort=(a,b)=>{const x=LADDER[a],y=LADDER[b];return(x?x[0]:1e9)-(y?y[0]:1e9)||a.localeCompare(b,"ko")};
+function renderPlayers(){
+  const evs=plEvents(),today=todayStr(),up=evs.filter(e=>e.date>=today);
+  if(!evs.length){$("pl-chips").innerHTML="";$("pl-title").textContent="참가 명단";$("pl-hint").textContent="";$("pl-sum").innerHTML="";$("pl-list").innerHTML=`<li><span class="sub">아직 명단을 확인한 서울·경기 스토어 예선이 없습니다.</span></li>`;return}
+  if(PL.ev&&!evs.some(e=>e.id===PL.ev))PL.ev="";
+  $("pl-chips").innerHTML=[["","전체 예선"],...(up.length?up:evs).map(e=>[e.id,`${md(e.date)} ${e.store}`,ROSTERS[e.id].reg.length])].map(([k,t,n])=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${k===PL.ev}">${esc(t)}${n!=null?`<b>${n}</b>`:""}</button>`).join("");
+  const src=up.length?up:evs;let names,waits=[],title,evOf=null;
+  if(PL.ev){const e=evs.find(x=>x.id===PL.ev),r=ROSTERS[PL.ev];names=[...r.reg];waits=r.wait||[];title=`${md(e.date)} ${wd(e.date)}요일 ${e.store} · 등록 ${names.length}명`;$("pl-hint").innerHTML=`${esc([e.time,placeOf(e)].filter(Boolean).join(" · "))}${seatsHtml(e)} · <a href="${evUrl(e)}" target="_blank" rel="noopener">공식 대회 페이지</a>`}
+  else{const m=new Map();src.forEach(e=>ROSTERS[e.id].reg.forEach(n=>{if(!m.has(n))m.set(n,[]);m.get(n).push(md(e.date)+" "+e.store)}));names=[...m.keys()];evOf=m;title=`서울·경기 스토어 예선 ${src.length}곳 · 등록 ${names.length}명`;$("pl-hint").textContent="예정된 예선에 한 번이라도 등록한 사람을 한국 순위 순으로 모았습니다. 위의 예선을 누르면 그 대회 명단만 나옵니다."}
+  names.sort(plSort);
+  const rk=names.filter(n=>LADDER[n]),avg=rk.length?Math.round(rk.reduce((x,n)=>x+LADDER[n][1],0)/rk.length):null,top=rk.filter(n=>LADDER[n][0]<=50).length;
+  $("pl-title").textContent=title;
+  $("pl-sum").innerHTML=`<div><dt>순위 확인</dt><dd>${rk.length}/${names.length}명</dd></div><div><dt>평균 점수</dt><dd>${avg??"–"}</dd></div><div><dt>한국 50위 안</dt><dd>${top}명</dd></div>`;
+  $("pl-list").innerHTML=names.map(n=>plRow(n,evOf?evOf.get(n).join(", "):"")).join("");
+  $("pl-wait-box").hidden=!waits.length;$("pl-wait").innerHTML=waits.map((n,i)=>plRow(n,"",i+1)).join("");
+  $("pl-hint").insertAdjacentHTML("beforeend",` <span style="display:block;margin-top:4px">명단 ${md(ROSTERS_AT.slice(0,10))} ${ROSTERS_AT.slice(11,16)} 확인 · 순위·점수는 riftladder.com 한국 랭킹 ${md(LADDER_AT)} 자료</span>`);
+}
+$("pl-chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;PL.ev=b.dataset.k;renderPlayers()});
+
 function route(){
-  const v=location.hash==="#trend"?"trend":location.hash==="#cal"?"cal":"decks";
-  for(const k of["decks","trend","cal"]){$("view-"+k).hidden=k!==v;const t=$("tab-"+k);if(k===v)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")}
+  const v={"#trend":"trend","#cal":"cal","#players":"players"}[location.hash]||"decks";
+  for(const k of["decks","trend","cal","players"]){$("view-"+k).hidden=k!==v;const t=$("tab-"+k);if(k===v)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")}
 }
 
 // 머리띠 요약
@@ -977,7 +1155,7 @@ $("q").addEventListener("input",e=>{state.q=e.target.value;renderList()});
 $("count").addEventListener("click",e=>{if(!e.target.closest("#clear"))return;state.q=state.champ=state.store="";syncControls();renderList();const c=document.querySelector("#champ-chips .chip");if(c)c.focus({preventScroll:true})});
 $("list").addEventListener("toggle",e=>{const t=e.target;if(t.classList&&t.classList.contains("deck")){if(t.open)opened.add(t.dataset.id);else opened.delete(t.dataset.id)}},true);
 
-renderList();renderTrend();renderNews();renderCal();route();addEventListener("hashchange",route);
+renderList();renderTrend();renderNews();renderCal();renderPlayers();route();addEventListener("hashchange",route);
 
 // 새 버전이 올라와 페이지가 다시 열릴 때 검색어·고른 조건·펼친 덱을 되살립니다.
 function restore(s){
