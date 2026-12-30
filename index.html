@@ -358,7 +358,7 @@ a.card{text-decoration:underline dotted;text-decoration-color:var(--ink-3);text-
 <main id="view-cal" hidden>
   <div class="filters">
     <div class="chips" id="cal-chips" role="group" aria-label="대회 종류"></div>
-    <div class="chips" id="cal-regions" role="group" aria-label="지역"></div>
+    <div class="chips" id="cal-regions" role="group" aria-label="지역 (여러 곳을 함께 고를 수 있음)"></div>
     <div class="frow"><label class="field"><span class="sr">매장</span><select class="pick" id="cal-store"></select><svg class="ic-r" aria-hidden="true"><use href="#i-chev"/></svg></label><div class="chips"><button class="chip" type="button" id="cal-open" aria-pressed="false">마감된 대회 빼고 보기</button></div></div>
   </div>
   <section class="block" id="cal-store-box" style="margin-top:14px" hidden>
@@ -857,7 +857,7 @@ function renderNews(){
 }
 
 // 일정 달력: EVENTS를 달별 달력으로 보여 주고, 날짜를 누르면 그날 대회 목록이 나옵니다. 종류·지역·마감 여부로 걸러 볼 수 있습니다.
-const CAL={ym:null,day:null,type:"",region:"",store:"",open:false},pad2=n=>String(n).padStart(2,"0");
+const CAL={ym:null,day:null,type:"",regions:new Set(),store:"",open:false},pad2=n=>String(n).padStart(2,"0");
 const todayStr=()=>{const t=new Date();return t.getFullYear()+"-"+pad2(t.getMonth()+1)+"-"+pad2(t.getDate())};
 const calMonths=[...new Set(EVENTS.map(e=>e.date.slice(0,7)))].sort();
 const evUrl=e=>/^\d+$/.test(e.id||"")?"https://playriftbound.com/ko-KR/events/"+e.id:"#";
@@ -879,7 +879,7 @@ function seatsHtml(e){
   return h;
 }
 const placeOf=e=>e.region&&e.area&&e.region!==e.area?e.region+" "+e.area:e.area||e.region||"";
-function calRows(type){const today=todayStr();return EVENTS.filter(e=>(type==null?!CAL.type||e.type===CAL.type:e.type===type)&&(!CAL.region||regOf(e)===CAL.region)&&(!CAL.store||e.store===CAL.store)&&!(CAL.open&&e.date>=today&&isFull(e)))}
+function calRows(type){const today=todayStr();return EVENTS.filter(e=>(type==null?!CAL.type||e.type===CAL.type:e.type===type)&&(!CAL.regions.size||CAL.regions.has(regOf(e)))&&(!CAL.store||e.store===CAL.store)&&!(CAL.open&&e.date>=today&&isFull(e)))}
 // 그날의 결과: 덱 북에 있는 우승·준우승 덱과 우승 소식(덱이 있는 우승과 겹치는 소식은 뺌).
 function resultsOf(day){
   const dk=DECKS.filter(d=>d.date===day&&(!CAL.store||d.store===CAL.store));
@@ -900,7 +900,7 @@ function renderQual(){
 }
 function renderCal(){
   if(!calMonths.length){$("cal-grid").innerHTML="";$("cal-list").innerHTML=`<p class="empty">등록된 일정이 없습니다.</p>`;return}
-  const today=todayStr(),rows=calRows(),base=EVENTS.filter(e=>(!CAL.type||e.type===CAL.type)&&(!CAL.region||regOf(e)===CAL.region)&&(!CAL.store||e.store===CAL.store));
+  const today=todayStr(),rows=calRows(),base=EVENTS.filter(e=>(!CAL.type||e.type===CAL.type)&&(!CAL.regions.size||CAL.regions.has(regOf(e)))&&(!CAL.store||e.store===CAL.store));
   if(!CAL.ym)CAL.ym=calMonths.includes(today.slice(0,7))?today.slice(0,7):calMonths.find(m=>m>today)||calMonths[calMonths.length-1];
   const inMonth=rows.filter(e=>e.date.slice(0,7)===CAL.ym),ds=[...new Set(inMonth.map(e=>e.date))].sort();
   if(!CAL.day||CAL.day.slice(0,7)!==CAL.ym)CAL.day=ds.find(d=>d>=today)||ds[ds.length-1]||CAL.ym+"-01";
@@ -921,7 +921,7 @@ function renderCal(){
   $("cal-res").innerHTML=res.n?`<p class="sub-h" style="margin-top:14px">이날의 결과 <span>· 덱 북에 모은 우승·준우승 ${res.n}개</span></p><ul class="evs">${res.dk.map(d=>`<li><span class="tm">${d.rank===2?"2등":"우승"}</span><span class="t">${pair(doms(d))}<b>${esc(champOf(d))}</b><span>${esc(d.store)}${d.players?` · ${d.players}명`:""}</span></span><small>${esc(d.winner||"미상")} · <button type="button" class="lnk todeck" data-id="${esc(idOf(d))}">덱리스트 보기</button></small></li>`).join("")}${res.nw.map(n=>`<li><span class="tm">우승</span><span class="t">${pair(champDoms(n.champ))}<b>${esc(n.champ)}</b><span>${esc(n.store)}${n.players?` · ${n.players}명`:""}</span></span><small>${esc(n.winner||"미상")} · <a href="${esc(webUrl(n.url))}" target="_blank" rel="noopener">${esc(n.from)}</a> (덱리스트 없음)</small></li>`).join("")}</ul>`:"";
   $("cal-store").value=CAL.store;renderStoreBox();
   document.querySelectorAll("#cal-chips .chip[data-k]").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.k===CAL.type)));
-  document.querySelectorAll("#cal-regions .chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.r===CAL.region)));
+  document.querySelectorAll("#cal-regions .chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.r?CAL.regions.has(c.dataset.r):!CAL.regions.size)));
   $("cal-open").setAttribute("aria-pressed",String(CAL.open));
   renderQual();
 }
@@ -929,7 +929,7 @@ $("cal-chips").innerHTML=[["","전체"],["넥서스 나이트","넥서스 나이
 $("cal-regions").innerHTML=[["","지역 전체"],...[...new Set(EVENTS.map(regOf))].sort(regSort).map(r=>[r,r])].map(([r,t])=>`<button class="chip" type="button" data-r="${esc(r)}" aria-pressed="${r===""}">${esc(t)}<b>${EVENTS.filter(e=>!r||regOf(e)===r).length}</b></button>`).join("");
 $("cal-chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;CAL.type=b.dataset.k;renderCal()});
 $("cal-open").addEventListener("click",()=>{CAL.open=!CAL.open;renderCal()});
-$("cal-regions").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;CAL.region=b.dataset.r;renderCal()});
+$("cal-regions").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const r=b.dataset.r;if(!r)CAL.regions.clear();else if(CAL.regions.has(r))CAL.regions.delete(r);else CAL.regions.add(r);renderCal()});
 $("cal-grid").addEventListener("click",e=>{const b=e.target.closest(".cd");if(!b)return;CAL.day=b.dataset.d;renderCal();const n=document.querySelector(`.cd[data-d="${CAL.day}"]`);if(n)n.focus({preventScroll:true})});
 {const today=todayStr(),m=new Map();EVENTS.filter(e=>e.date>=today).forEach(e=>m.set(e.store,(m.get(e.store)||0)+1));
 $("cal-store").innerHTML=`<option value="">매장 전체</option>`+[...m].sort((a,b)=>a[0].localeCompare(b[0],"ko")).map(([k,n])=>`<option value="${esc(k)}">${esc(k)} (${n})</option>`).join("")}
@@ -938,7 +938,7 @@ const calGo=d=>{if(!calMonths.includes(d.slice(0,7)))return;CAL.ym=d.slice(0,7);
 $("cal-store-list").addEventListener("click",e=>{const b=e.target.closest(".go");if(b)calGo(b.dataset.d)});
 // 달력의 결과에서 덱 목록의 그 덱으로, 덱 목록의 날짜에서 달력의 그날로 넘어갑니다.
 $("cal-res").addEventListener("click",e=>{const b=e.target.closest(".todeck");if(!b)return;state.q=state.champ=state.store="";opened.add(b.dataset.id);syncControls();renderList();location.hash="#decks";requestAnimationFrame(()=>{const n=[...document.querySelectorAll("#list .deck")].find(x=>x.dataset.id===b.dataset.id);if(n){n.scrollIntoView({block:"start"});const sm=n.querySelector("summary");if(sm)sm.focus({preventScroll:true})}})});
-$("list").addEventListener("click",e=>{const a=e.target.closest(".tocal");if(!a)return;CAL.type=CAL.region=CAL.store="";CAL.open=false;CAL.ym=a.dataset.d.slice(0,7);CAL.day=a.dataset.d;renderCal();requestAnimationFrame(()=>$("cal-day").scrollIntoView({block:"start"}))});
+$("list").addEventListener("click",e=>{const a=e.target.closest(".tocal");if(!a)return;CAL.type=CAL.store="";CAL.regions.clear();CAL.open=false;CAL.ym=a.dataset.d.slice(0,7);CAL.day=a.dataset.d;renderCal();requestAnimationFrame(()=>$("cal-day").scrollIntoView({block:"start"}))});
 $("cal-qual").addEventListener("click",e=>{const b=e.target.closest(".go");if(!b)return;CAL.ym=b.dataset.d.slice(0,7);CAL.day=b.dataset.d;renderCal();$("cal-day").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
 const calStep=n=>{const i=calMonths.indexOf(CAL.ym)+n;if(i<0||i>=calMonths.length)return;CAL.ym=calMonths[i];CAL.day=null;renderCal()};
 $("cal-prev").addEventListener("click",()=>calStep(-1));$("cal-next").addEventListener("click",()=>calStep(1));
