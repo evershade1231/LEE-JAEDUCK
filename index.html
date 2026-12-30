@@ -239,6 +239,11 @@ a.card{text-decoration:underline dotted;text-decoration-color:var(--ink-3);text-
 .cd .cn{display:flex;flex-direction:column;align-items:center;gap:2px}
 .cd .rg{font-size:12px;font-weight:600;line-height:1.25;white-space:nowrap;color:var(--ink-2)}
 .cd .rg b{font-size:12.5px;font-weight:800;color:var(--ink)}
+.cd .rg.off,.cal-key .rg.off{font-weight:600;color:var(--ink-3)}
+.evs button.tm{display:flex;flex-direction:column;align-items:flex-start;border:0;padding:0;background:none;text-align:left;text-decoration:underline;text-underline-offset:4px;min-height:44px}
+.evs button.tm small{font-family:var(--body);font-size:13px;font-weight:600;text-decoration:none}
+.evs .t>span:last-child{font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.more summary{padding:12px 0;font-size:15px;font-weight:700;cursor:pointer;border-top:1px solid var(--line)}
 .cal-key .rg{font-weight:600}.cal-key .rg b{font-weight:800;color:var(--ink)}
 .evs .st{padding:1px 7px;border:1.5px solid var(--ink);border-radius:999px;font-size:13px;font-weight:800;line-height:1.35}
 .evs .st.full{border-color:var(--line);background:var(--fill);color:var(--ink-2)}
@@ -347,10 +352,19 @@ a.card{text-decoration:underline dotted;text-decoration-color:var(--ink-3);text-
 </main>
 
 <main id="view-cal" hidden>
-  <div class="chips" id="cal-chips" role="group" aria-label="대회 종류"></div>
+  <div class="filters">
+    <div class="chips" id="cal-chips" role="group" aria-label="대회 종류"></div>
+    <div class="chips" id="cal-regions" role="group" aria-label="지역"></div>
+    <div class="chips"><button class="chip" type="button" id="cal-open" aria-pressed="false">마감된 대회 빼고 보기</button></div>
+  </div>
+  <section class="block" style="margin-top:14px">
+    <h2>다가오는 스토어 예선 <small id="cal-qual-n" style="font-family:var(--body);font-size:14px;font-weight:600;color:var(--ink-2)"></small></h2>
+    <p class="hint">날짜를 누르면 아래 달력의 그날로 이동합니다.</p>
+    <div id="cal-qual"></div>
+  </section>
   <div class="cal-top"><h2 id="cal-title"></h2><div class="cal-nav"><button type="button" class="pv" id="cal-prev" aria-label="이전 달"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button><button type="button" class="nx" id="cal-next" aria-label="다음 달"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button></div></div>
   <div class="cal" id="cal-grid"></div>
-  <p class="cal-key"><span><span class="rg">서울 <b>4</b></span>그 지역에서 열리는 대회 수</span><span><span class="cn"><i class="q">예선 1</i></span>그중 스토어 예선 수</span></p>
+  <p class="cal-key"><span><span class="rg">서울 <b>4</b></span>그 지역에서 열리는 대회 수</span><span><span class="cn"><i class="q">예선 1</i></span>그중 스토어 예선 수</span><span><span class="rg off">마감 2</span>그중 신청이 마감된 수</span></p>
   <section class="block" style="margin-top:14px">
     <h2 id="cal-day"></h2>
     <p class="hint" id="cal-hint"></p>
@@ -739,26 +753,37 @@ function renderNews(){
   $("tr-news").innerHTML=rows.length?`<ul class="news">${rows.map(n=>`<li><span class="d">${md(n.date)}</span><span class="t">${pair(champDoms(n.champ))}<b>${esc(n.champ)}</b><span>${esc(n.store)} ${esc(n.event||"")}${n.players?` (${n.players}명)`:""}</span></span><small>우승 ${esc(n.winner||"미상")} · <a href="${esc(webUrl(n.url))}" target="_blank" rel="noopener">${esc(n.from)}</a></small></li>`).join("")}</ul>`:`<p class="empty">아직 모은 소식이 없습니다.</p>`;
 }
 
-// 일정 달력: EVENTS를 달별 달력으로 보여 주고, 날짜를 누르면 그날 대회 목록이 나옵니다.
-const CAL={ym:null,day:null,type:""},pad2=n=>String(n).padStart(2,"0");
+// 일정 달력: EVENTS를 달별 달력으로 보여 주고, 날짜를 누르면 그날 대회 목록이 나옵니다. 종류·지역·마감 여부로 걸러 볼 수 있습니다.
+const CAL={ym:null,day:null,type:"",region:"",open:false},pad2=n=>String(n).padStart(2,"0");
 const todayStr=()=>{const t=new Date();return t.getFullYear()+"-"+pad2(t.getMonth()+1)+"-"+pad2(t.getDate())};
 const calMonths=[...new Set(EVENTS.map(e=>e.date.slice(0,7)))].sort();
 const evUrl=e=>/^\d+$/.test(e.id||"")?"https://playriftbound.com/ko-KR/events/"+e.id:"#";
-const REGIONS=["서울","경기","인천"];
-function regionCount(ev){const m=new Map();ev.forEach(e=>{const r=e.region||"기타";m.set(r,(m.get(r)||0)+1)});return[...m].sort((a,b)=>(REGIONS.indexOf(a[0])+1||9)-(REGIONS.indexOf(b[0])+1||9)||a[0].localeCompare(b[0],"ko"))}
+const REGIONS=["서울","경기","인천"],regOf=e=>e.region||"기타";
+const regSort=(a,b)=>(REGIONS.indexOf(a)+1||9)-(REGIONS.indexOf(b)+1||9)||a.localeCompare(b,"ko");
+function regionCount(ev){const m=new Map();ev.forEach(e=>m.set(regOf(e),(m.get(regOf(e))||0)+1));return[...m].sort((a,b)=>regSort(a[0],b[0]))}
+// 마감: 공식 목록에 '마감'으로 나오거나 신청 인원이 정원을 채운 대회. 대기 명단은 아직 접수를 받으므로 마감으로 치지 않습니다.
+const isFull=e=>{const s=e.seats||"",mm=s.match(/^(\d+)\/(\d+)$/);return s==="마감"||!!(mm&&+mm[1]>=+mm[2])};
 // 신청 현황: 마감·대기 명단·현장접수는 표시로, 그 밖에는 신청 인원/정원으로 보여 줍니다.
 function seatsHtml(e){
   const s=e.seats||"",mm=s.match(/^(\d+)\/(\d+)$/);let h="";
-  if(s==="마감"||(mm&&+mm[1]>=+mm[2]))h+=` <span class="st full">마감</span>`;
+  if(isFull(e))h+=` <span class="st full">마감</span>`;
   else if(s==="대기 명단")h+=` <span class="st">대기 접수 중</span>`;
   if(e.walkin)h+=` <span class="st">현장접수</span>`;
   if(mm&&+mm[1]<+mm[2]&&!(e.walkin&&+mm[1]===0))h+=` · 신청 ${+mm[1]}/${+mm[2]}명`;
   else if(mm&&e.walkin&&+mm[1]===0)h+=` · 정원 ${+mm[2]}명`;
   return h;
 }
+const placeOf=e=>e.region&&e.area&&e.region!==e.area?e.region+" "+e.area:e.area||e.region||"";
+function calRows(type){const today=todayStr();return EVENTS.filter(e=>(type==null?!CAL.type||e.type===CAL.type:e.type===type)&&(!CAL.region||regOf(e)===CAL.region)&&!(CAL.open&&e.date>=today&&isFull(e)))}
+function renderQual(){
+  const today=todayStr(),q=calRows("스토어 예선").filter(e=>e.date>=today).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||""));
+  const row=e=>`<li><button type="button" class="tm go" data-d="${e.date}" aria-label="${md(e.date)} ${wd(e.date)}요일 달력에서 보기">${md(e.date)}<small>${wd(e.date)}</small></button><span class="t"><a href="${evUrl(e)}" target="_blank" rel="noopener">${esc(e.store)}</a><span>${esc(e.time||"")}</span></span><small>${esc(placeOf(e))}${seatsHtml(e)}</small></li>`;
+  $("cal-qual-n").textContent=q.length+"개";
+  $("cal-qual").innerHTML=q.length?`<ul class="evs">${q.slice(0,3).map(row).join("")}</ul>${q.length>3?`<details class="more"><summary>나머지 ${q.length-3}개 더 보기</summary><ul class="evs">${q.slice(3).map(row).join("")}</ul></details>`:""}`:`<p class="empty">조건에 맞는 예정된 스토어 예선이 없습니다.</p>`;
+}
 function renderCal(){
   if(!calMonths.length){$("cal-grid").innerHTML="";$("cal-list").innerHTML=`<p class="empty">등록된 일정이 없습니다.</p>`;return}
-  const today=todayStr(),rows=EVENTS.filter(e=>!CAL.type||e.type===CAL.type);
+  const today=todayStr(),rows=calRows(),base=EVENTS.filter(e=>(!CAL.type||e.type===CAL.type)&&(!CAL.region||regOf(e)===CAL.region));
   if(!CAL.ym)CAL.ym=calMonths.includes(today.slice(0,7))?today.slice(0,7):calMonths.find(m=>m>today)||calMonths[calMonths.length-1];
   const inMonth=rows.filter(e=>e.date.slice(0,7)===CAL.ym),ds=[...new Set(inMonth.map(e=>e.date))].sort();
   if(!CAL.day||CAL.day.slice(0,7)!==CAL.ym)CAL.day=ds.find(d=>d>=today)||ds[ds.length-1]||CAL.ym+"-01";
@@ -767,19 +792,26 @@ function renderCal(){
   $("cal-prev").disabled=mi<=0;$("cal-next").disabled=mi>=calMonths.length-1;
   let h=[..."일월화수목금토"].map(w=>`<span class="wk">${w}</span>`).join("")+"<span></span>".repeat(first);
   for(let d=1;d<=len;d++){
-    const k=CAL.ym+"-"+pad2(d),ev=inMonth.filter(e=>e.date===k),nq=ev.filter(e=>/예선/.test(e.type)).length,nn=ev.length-nq;
-    h+=`<button type="button" class="cd${ev.length?"":" none"}${k<today?" past":""}${k===today?" today":""}" data-d="${k}" aria-pressed="${k===CAL.day}" aria-label="${m}월 ${d}일 ${wd(k)}요일${k===today?", 오늘":""}, 대회 ${ev.length}개${ev.length?" ("+regionCount(ev).map(([r,n])=>r+" "+n+"개").join(", ")+")":""}, 그중 스토어 예선 ${nq}개"><b>${d}</b><span class="cn" aria-hidden="true">${regionCount(ev).map(([r,n])=>`<span class="rg">${esc(r)} <b>${n}</b></span>`).join("")}${nq?`<i class="q">예선 ${nq}</i>`:""}</span></button>`;
+    const k=CAL.ym+"-"+pad2(d),ev=inMonth.filter(e=>e.date===k),nq=ev.filter(e=>/예선/.test(e.type)).length,nf=k>=today?base.filter(e=>e.date===k&&isFull(e)).length:0;
+    h+=`<button type="button" class="cd${ev.length?"":" none"}${k<today?" past":""}${k===today?" today":""}" data-d="${k}" aria-pressed="${k===CAL.day}" aria-label="${m}월 ${d}일 ${wd(k)}요일${k===today?", 오늘":""}, 대회 ${ev.length}개${ev.length?" ("+regionCount(ev).map(([r,n])=>r+" "+n+"개").join(", ")+")":""}, 그중 스토어 예선 ${nq}개${nf?", 마감 "+nf+"개":""}"><b>${d}</b><span class="cn" aria-hidden="true">${regionCount(ev).map(([r,n])=>`<span class="rg">${esc(r)} <b>${n}</b></span>`).join("")}${nq?`<i class="q">예선 ${nq}</i>`:""}${nf?`<span class="rg off">마감 ${nf}</span>`:""}</span></button>`;
   }
   $("cal-grid").innerHTML=h;
   const list=rows.filter(e=>e.date===CAL.day).sort((a,b)=>(a.time||"99").localeCompare(b.time||"99")||a.store.localeCompare(b.store,"ko"));
   $("cal-hint").textContent=CAL.day>=today?"매장 이름을 누르면 라이엇 공식 대회 페이지가 새 창으로 열립니다. 마감·대기·신청 인원은 "+UPDATED.replace(/-/g,".")+" 오전에 확인한 값이라 그 뒤에 바뀌었을 수 있습니다.":"지난 대회입니다. 매장 이름을 누르면 라이엇 공식 대회 페이지가 새 창으로 열립니다.";
   $("cal-day").textContent=md(CAL.day)+" "+wd(CAL.day)+"요일"+(CAL.day===today?" (오늘)":"")+" · "+list.length+"개";
-  $("cal-list").innerHTML=list.length?`<ul class="evs">${list.map(e=>`<li><span class="tm">${esc(e.time||"–")}</span><span class="t"><span class="ev${/예선/.test(e.type)?" q":""}">${esc(e.type)}</span><a href="${evUrl(e)}" target="_blank" rel="noopener">${esc(e.store)}</a></span><small>${esc([e.region&&e.area&&e.region!==e.area?e.region+" "+e.area:e.area||e.region,e.note].filter(Boolean).join(" · ")||"공식 페이지에서 확인")}${CAL.day>=today?seatsHtml(e):""}</small></li>`).join("")}</ul>`:`<p class="empty">이 날은 등록된 대회가 없습니다.</p>`;
-  document.querySelectorAll("#cal-chips .chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.k===CAL.type)));
+  $("cal-list").innerHTML=list.length?`<ul class="evs">${list.map(e=>`<li><span class="tm">${esc(e.time||"–")}</span><span class="t"><span class="ev${/예선/.test(e.type)?" q":""}">${esc(e.type)}</span><a href="${evUrl(e)}" target="_blank" rel="noopener">${esc(e.store)}</a></span><small>${esc([placeOf(e),e.note].filter(Boolean).join(" · ")||"공식 페이지에서 확인")}${CAL.day>=today?seatsHtml(e):""}</small></li>`).join("")}</ul>`:`<p class="empty">조건에 맞는 대회가 없는 날입니다.</p>`;
+  document.querySelectorAll("#cal-chips .chip[data-k]").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.k===CAL.type)));
+  document.querySelectorAll("#cal-regions .chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.r===CAL.region)));
+  $("cal-open").setAttribute("aria-pressed",String(CAL.open));
+  renderQual();
 }
 $("cal-chips").innerHTML=[["","전체"],["넥서스 나이트","넥서스 나이트"],["스토어 예선","스토어 예선"]].map(([k,t])=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${k===""}">${t}<b>${EVENTS.filter(e=>!k||e.type===k).length}</b></button>`).join("");
+$("cal-regions").innerHTML=[["","지역 전체"],...[...new Set(EVENTS.map(regOf))].sort(regSort).map(r=>[r,r])].map(([r,t])=>`<button class="chip" type="button" data-r="${esc(r)}" aria-pressed="${r===""}">${esc(t)}<b>${EVENTS.filter(e=>!r||regOf(e)===r).length}</b></button>`).join("");
 $("cal-chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;CAL.type=b.dataset.k;renderCal()});
+$("cal-open").addEventListener("click",()=>{CAL.open=!CAL.open;renderCal()});
+$("cal-regions").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;CAL.region=b.dataset.r;renderCal()});
 $("cal-grid").addEventListener("click",e=>{const b=e.target.closest(".cd");if(!b)return;CAL.day=b.dataset.d;renderCal();const n=document.querySelector(`.cd[data-d="${CAL.day}"]`);if(n)n.focus({preventScroll:true})});
+$("cal-qual").addEventListener("click",e=>{const b=e.target.closest(".go");if(!b)return;CAL.ym=b.dataset.d.slice(0,7);CAL.day=b.dataset.d;renderCal();$("cal-day").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
 const calStep=n=>{const i=calMonths.indexOf(CAL.ym)+n;if(i<0||i>=calMonths.length)return;CAL.ym=calMonths[i];CAL.day=null;renderCal()};
 $("cal-prev").addEventListener("click",()=>calStep(-1));$("cal-next").addEventListener("click",()=>calStep(1));
 
