@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>리프트바운드 우승 덱 북</title>
-<meta name="claude:search" content="리프트바운드 TCG 국내 대회 우승 덱을 모아 보는 덱 북. 챔피언·매장별로 걸러 보고, 덱을 누르면 메인 덱·전장·사이드보드 카드 목록이 열린다. 동향 탭에서 챔피언별 우승 횟수와 자주 쓰인 카드를 막대로 본다. 우승 덱리스트 모음, 메타 트래커.">
+<meta name="claude:search" content="리프트바운드 TCG 국내 대회 우승 덱을 모아 보는 덱 북. 일정 탭에서 공식 넥서스 나이트·스토어 예선 일정을 달력으로 본다. 챔피언·매장별로 걸러 보고, 덱을 누르면 메인 덱·전장·사이드보드 카드 목록이 열린다. 동향 탭에서 챔피언별 우승 횟수와 자주 쓰인 카드를 막대로 본다. 우승 덱리스트 모음, 메타 트래커.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
 <style>
@@ -64,7 +64,7 @@ svg.i{width:1em;height:1em;flex:none}
 .strip span{display:block;min-width:2px}
 
 .wrap{max-width:760px;margin:0 auto;padding:16px 16px 96px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 16px;padding:4px;border-radius:14px;background:var(--fill)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 16px;padding:4px;border-radius:14px;background:var(--fill)}
 .tabs a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:10px;font-size:16px;font-weight:700;text-decoration:none;color:var(--ink-2)}
 .tabs a[aria-current="page"]{background:var(--ink);color:var(--card)}
 .tabs i{font-style:normal;font-size:13px;font-weight:700;line-height:1.5;padding:0 8px;border-radius:999px;background:var(--card);color:var(--ink-2)}
@@ -219,6 +219,37 @@ a.card{text-decoration:underline dotted;text-decoration-color:var(--ink-3);text-
 .note p{margin:0}
 .key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;list-style:none;font-weight:600;color:var(--ink)}
 .key li{display:inline-flex;align-items:center;gap:6px}
+/* 일정 달력 */
+.cal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 8px}
+.cal-top h2{margin:0;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.2}
+.cal-nav{display:flex;gap:6px}
+.cal-nav button{display:grid;place-items:center;width:44px;height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:20px}
+.cal-nav button:disabled{opacity:.35;cursor:default}
+.cal-nav .pv svg{transform:rotate(90deg)}
+.cal-nav .nx svg{transform:rotate(-90deg)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.cal .wk{padding:4px 0;font-size:13px;font-weight:700;text-align:center;color:var(--ink-2)}
+.cd{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:64px;padding:6px 2px;border:1.5px solid transparent;border-radius:10px;background:var(--paper);font-variant-numeric:tabular-nums}
+.cd b{font-size:15px;font-weight:700;line-height:1.2}
+.cd.none{background:none;cursor:default}
+.cd.none b{font-weight:500;color:var(--ink-3)}
+.cd.past{opacity:.55}
+.cd.today b{padding:0 7px;border-radius:999px;background:var(--ink);color:var(--card)}
+.cd[aria-pressed="true"]{border-color:var(--ink);background:var(--card);opacity:1}
+.cd .cn{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+.cn i{min-width:22px;padding:1px 5px;border:1.5px solid var(--ink-3);border-radius:7px;font-style:normal;font-size:12.5px;font-weight:800;line-height:1.3;text-align:center}
+.cn i.q{border-color:var(--ink);background:var(--ink);color:var(--card)}
+.cal-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:14px;font-weight:600;color:var(--ink-2)}
+.cal-key span{display:inline-flex;align-items:center;gap:6px}
+.evs{margin:0;padding:0;list-style:none}
+.evs li{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:2px 10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.evs li:last-child{border-bottom:0}
+.evs .tm{grid-row:1/3;font-family:var(--display);font-weight:400;font-size:18px;line-height:1.4;font-variant-numeric:tabular-nums}
+.evs .t{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.evs .ev{padding:2px 8px;border:1.5px solid var(--line);border-radius:7px;font-size:13.5px;font-weight:700;line-height:1.3}
+.evs .ev.q{border-color:var(--ink);background:var(--ink);color:var(--card)}
+.evs a{font-weight:800;text-underline-offset:3px}
+.evs small{font-size:14px;color:var(--ink-2)}
 </style>
 </head>
 <body>
@@ -249,6 +280,7 @@ a.card{text-decoration:underline dotted;text-decoration-color:var(--ink-3);text-
 <nav class="tabs" aria-label="보기">
   <a href="#decks" id="tab-decks">덱 목록<i id="tab-n"></i></a>
   <a href="#trend" id="tab-trend">동향</a>
+  <a href="#cal" id="tab-cal">일정</a>
 </nav>
 
 <main id="view-decks">
@@ -307,6 +339,19 @@ a.card{text-decoration:underline dotted;text-decoration-color:var(--ink-3);text-
     <p class="hint">전장이 공개된 덱에서 고른 횟수입니다.</p>
     <div id="tr-bf"></div>
   </section>
+</main>
+
+<main id="view-cal" hidden>
+  <div class="chips" id="cal-chips" role="group" aria-label="대회 종류"></div>
+  <div class="cal-top"><h2 id="cal-title"></h2><div class="cal-nav"><button type="button" class="pv" id="cal-prev" aria-label="이전 달"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button><button type="button" class="nx" id="cal-next" aria-label="다음 달"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button></div></div>
+  <div class="cal" id="cal-grid"></div>
+  <p class="cal-key"><span><span class="cn"><i>3</i></span>넥서스 나이트 수</span><span><span class="cn"><i class="q">1</i></span>스토어 예선 수</span></p>
+  <section class="block" style="margin-top:14px">
+    <h2 id="cal-day"></h2>
+    <p class="hint">매장 이름을 누르면 라이엇 공식 대회 페이지가 새 창으로 열립니다. 신청 마감 여부와 참가비는 그 페이지에서 확인하세요.</p>
+    <div id="cal-list"></div>
+  </section>
+  <p class="tip">라이엇 공식 대회 찾기에 등록된 넥서스 나이트와 스토어 예선입니다. 경기 남부 기준 50 km 안의 매장을 매일 다시 확인해 반영하며, 그 밖의 지역은 일부 매장만 있습니다. 시작 시각은 공식 페이지에 적힌 그대로입니다.</p>
 </main>
 
 <footer class="note">
@@ -370,53 +415,152 @@ const NEWS=[
 {"date":"2026-12-16","store":"꾸러기 카드샵","event":"넥서스 나이트","players":16,"winner":"친절한복자씌","champ":"아지르","from":"X @kkureogi13","url":"https://x.com/kkureogi13/status/2133197251841503366"},
 {"date":"2026-12-09","store":"카드빈","event":"넥서스 나이트","players":6,"winner":"김도학","champ":"미스 포츈","from":"X @cardbean1","url":"https://x.com/cardbean1"}
 ];
-// 공식 대회 페이지 주소 적어 두기(화면에는 쓰지 않음). 끝난 대회는 공식 대회 찾기에서 검색되지 않으므로, 예정 대회일 때 id를 적어 두었다가 결과를 넣을 때 https://playriftbound.com/ko-KR/events/<id> 의 명단 탭에서 참가 인원을 확인합니다. 새 대회는 맨 위에 한 줄로 추가합니다.
+// 공식 대회 일정. 일정 탭의 달력에 쓰입니다(time: 시작 시각, area: 시·구, note: 덧붙일 말 — 없어도 됨). 끝난 대회는 공식 대회 찾기에서 검색되지 않으므로, 예정 대회일 때 id를 적어 두었다가 결과를 넣을 때 https://playriftbound.com/ko-KR/events/<id> 의 명단 탭에서 참가 인원을 확인합니다. 새 대회는 맨 위에 한 줄로 추가합니다.
 const EVENTS=[
 /*NEW_EVENTS_HERE*/
-{"date":"2027-01-02","store":"카드샵와우","type":"넥서스 나이트","id":"117850197853123838"},
-{"date":"2027-01-02","store":"롤링다이스","type":"넥서스 나이트","id":"117822879324984368"},
-{"date":"2027-01-02","store":"데쿠데쿠","type":"넥서스 나이트","id":"117784260115911389"},
-{"date":"2027-01-02","store":"리즈 스튜디오TCG","type":"넥서스 나이트","id":"117849467358124022"},
-{"date":"2027-01-02","store":"티씨지 트레이서즈","type":"넥서스 나이트","id":"117761388001589915"},
-{"date":"2027-01-02","store":"이수듀얼파크","type":"넥서스 나이트","id":"117760884987558373"},
-{"date":"2027-01-02","store":"보드게임카페 타이쿤","type":"넥서스 나이트","id":"117784599008971115"},
-{"date":"2027-01-01","store":"목동듀얼파크","type":"넥서스 나이트","id":"117867153262256556"},
+{"date":"2027-02-03","store":"로이쿠지","type":"넥서스 나이트","id":"117749052649119464","time":"19:00","area":"송파구"},
+{"date":"2027-01-31","store":"평택 카드빌리지","type":"넥서스 나이트","id":"117794077736222729","time":"14:00","area":"평택시"},
+{"date":"2027-01-31","store":"야탑배틀시티","type":"넥서스 나이트","id":"117698209825791456","time":"13:00","area":"성남시"},
+{"date":"2027-01-30","store":"보드게임카페 타이쿤","type":"넥서스 나이트","id":"117784624329589424","time":"17:00","area":"미추홀구"},
+{"date":"2027-01-30","store":"데쿠데쿠","type":"넥서스 나이트","id":"117784270892847838","time":"14:00","area":"관악구"},
+{"date":"2027-01-29","store":"여기와바라 평택 팽성점","type":"넥서스 나이트","id":"117771467388847070","time":"19:00","area":"평택시"},
+{"date":"2027-01-29","store":"티씨지 트레이서즈","type":"넥서스 나이트","id":"117761418644019709","time":"15:00","area":"수원시"},
+{"date":"2027-01-28","store":"카드래곤","type":"넥서스 나이트","id":"117766569937156897","time":"19:00","area":"강남구"},
+{"date":"2027-01-28","store":"MTG Humphreys tabletop","type":"넥서스 나이트","id":"117801153569140246","time":"18:30","area":"평택시"},
+{"date":"2027-01-27","store":"카드홀릭","type":"넥서스 나이트","id":"117788969810929566","time":"19:30","area":"평택시"},
+{"date":"2027-01-27","store":"트랩카드 TCG","type":"넥서스 나이트","id":"117816606704333296","time":"19:30","area":"중랑구"},
+{"date":"2027-01-27","store":"롤링다이스","type":"넥서스 나이트","id":"117839857426945434","time":"19:30","area":"마포구"},
+{"date":"2027-01-27","store":"로이쿠지","type":"넥서스 나이트","id":"117749050877434840","time":"19:00","area":"송파구"},
+{"date":"2027-01-26","store":"어바웃TCG","type":"넥서스 나이트","id":"117772774366918459","time":"19:30","area":"관악구"},
+{"date":"2027-01-26","store":"킨들샵","type":"넥서스 나이트","id":"117777446328172081","time":"19:30","area":"광진구"},
+{"date":"2027-01-26","store":"역곡 스카이스크레이퍼","type":"넥서스 나이트","id":"117783880379552068","time":"19:30","area":"부천시"},
+{"date":"2027-01-26","store":"카드스타","type":"넥서스 나이트","id":"117845579977953654","time":"19:30","area":"송파구"},
+{"date":"2027-01-26","store":"카드냥 당산","type":"넥서스 나이트","id":"117868327081486277","time":"19:30","area":"영등포구"},
+{"date":"2027-01-26","store":"강동 카드타운","type":"넥서스 나이트","id":"117767219437560649","time":"18:00","area":"강동구"},
+{"date":"2027-01-25","store":"롤링다이스 평택","type":"넥서스 나이트","id":"117766495186041327","time":"19:15","area":"평택시"},
+{"date":"2027-01-25","store":"덕 케이브","type":"넥서스 나이트","id":"117782721955166999","time":"18:30","area":"성남시"},
+{"date":"2027-01-24","store":"카드포유","type":"넥서스 나이트","id":"117761621952593198","time":"18:00","area":"동작구"},
+{"date":"2027-01-24","store":"평택 카드빌리지","type":"넥서스 나이트","id":"117794076688988135","time":"14:00","area":"평택시"},
+{"date":"2027-01-24","store":"야탑배틀시티","type":"넥서스 나이트","id":"117698207842430100","time":"13:00","area":"성남시"},
+{"date":"2027-01-24","store":"카드홀릭","type":"스토어 예선","id":"117834958053012338","time":"13:00","area":"평택시"},
+{"date":"2027-01-24","store":"역곡 스카이스크레이퍼","type":"스토어 예선","id":"117823665146404681","time":"12:00","area":"부천시"},
+{"date":"2027-01-23","store":"역곡 스카이스크레이퍼","type":"넥서스 나이트","id":"117846263170116963","time":"19:30","area":"부천시"},
+{"date":"2027-01-23","store":"보드게임카페 타이쿤","type":"넥서스 나이트","id":"117784620548183115","time":"17:00","area":"미추홀구"},
+{"date":"2027-01-23","store":"데쿠데쿠","type":"넥서스 나이트","id":"117784267793877580","time":"14:00","area":"관악구"},
+{"date":"2027-01-23","store":"카드스타","type":"스토어 예선","id":"117845613550808111","time":"13:30","area":"송파구"},
+{"date":"2027-01-23","store":"어바웃TCG","type":"스토어 예선","id":"117840397933603149","time":"13:00","area":"관악구"},
+{"date":"2027-01-23","store":"이수듀얼파크","type":"넥서스 나이트","id":"117760898955138919","time":"05:30","area":"동작구"},
+{"date":"2027-01-22","store":"트레이너스","type":"넥서스 나이트","id":"117782887344131687","time":"19:30","area":"안양시"},
+{"date":"2027-01-22","store":"롤링다이스","type":"넥서스 나이트","id":"117839849656281264","time":"19:30","area":"마포구"},
+{"date":"2027-01-22","store":"여기와바라 평택 팽성점","type":"넥서스 나이트","id":"117771466014195799","time":"19:00","area":"평택시"},
+{"date":"2027-01-22","store":"티씨지 트레이서즈","type":"넥서스 나이트","id":"117761414748797934","time":"15:00","area":"수원시"},
+{"date":"2027-01-21","store":"카드래곤","type":"넥서스 나이트","id":"117766565493857482","time":"19:00","area":"강남구"},
+{"date":"2027-01-21","store":"MTG Humphreys tabletop","type":"넥서스 나이트","id":"117801151597510565","time":"18:30","area":"평택시"},
+{"date":"2027-01-20","store":"주안 티씨지아레나","type":"넥서스 나이트","id":"117852906553698706","time":"20:00","area":"미추홀구"},
+{"date":"2027-01-20","store":"카드홀릭","type":"넥서스 나이트","id":"117788968148463875","time":"19:30","area":"평택시"},
+{"date":"2027-01-20","store":"트랩카드 TCG","type":"넥서스 나이트","id":"117816604684055023","time":"19:30","area":"중랑구"},
+{"date":"2027-01-20","store":"로이쿠지","type":"넥서스 나이트","id":"117749048398535639","time":"19:00","area":"송파구"},
+{"date":"2027-01-19","store":"어바웃TCG","type":"넥서스 나이트","id":"117771793038192377","time":"19:30","area":"관악구"},
+{"date":"2027-01-19","store":"킨들샵","type":"넥서스 나이트","id":"117777444229197681","time":"19:30","area":"광진구"},
+{"date":"2027-01-19","store":"역곡 스카이스크레이퍼","type":"넥서스 나이트","id":"117783881859223878","time":"19:30","area":"부천시"},
+{"date":"2027-01-19","store":"카드스타","type":"넥서스 나이트","id":"117845576760922485","time":"19:30","area":"송파구"},
+{"date":"2027-01-19","store":"카드냥 당산","type":"넥서스 나이트","id":"117868325060631748","time":"19:30","area":"영등포구"},
+{"date":"2027-01-19","store":"강동 카드타운","type":"넥서스 나이트","id":"117767202158535480","time":"18:00","area":"강동구"},
+{"date":"2027-01-18","store":"롤링다이스 평택","type":"넥서스 나이트","id":"117766492771465839","time":"19:15","area":"평택시"},
+{"date":"2027-01-18","store":"덕 케이브","type":"넥서스 나이트","id":"117782720790395670","time":"18:30","area":"성남시"},
+{"date":"2027-01-17","store":"카드포유","type":"넥서스 나이트","id":"117761617082416416","time":"18:00","area":"동작구"},
+{"date":"2027-01-17","store":"평택 카드빌리지","type":"넥서스 나이트","id":"117794075254274022","time":"14:00","area":"평택시"},
+{"date":"2027-01-17","store":"야탑배틀시티","type":"넥서스 나이트","id":"117698205322282106","time":"13:00","area":"성남시"},
+{"date":"2027-01-17","store":"킨들샵","type":"스토어 예선","id":"117846559643177508","time":"13:00","area":"광진구"},
+{"date":"2027-01-17","store":"롤링다이스","type":"넥서스 나이트","id":"117823095877703601","time":"12:00","area":"마포구","note":"공식 대회 이름은 스토어 예선"},
+{"date":"2027-01-16","store":"보드게임카페 타이쿤","type":"넥서스 나이트","id":"117784614196237377","time":"17:00","area":"미추홀구"},
+{"date":"2027-01-16","store":"데쿠데쿠","type":"넥서스 나이트","id":"117784264919403083","time":"14:00","area":"관악구"},
+{"date":"2027-01-16","store":"이수듀얼파크","type":"넥서스 나이트","id":"117760893908318340","time":"05:30","area":"동작구"},
+{"date":"2027-01-15","store":"트레이너스","type":"넥서스 나이트","id":"117782884868029243","time":"19:30","area":"안양시"},
+{"date":"2027-01-15","store":"롤링다이스","type":"넥서스 나이트","id":"117839817822623128","time":"19:30","area":"마포구"},
+{"date":"2027-01-15","store":"여기와바라 평택 팽성점","type":"넥서스 나이트","id":"117771464621720541","time":"19:00","area":"평택시"},
+{"date":"2027-01-15","store":"티씨지 트레이서즈","type":"넥서스 나이트","id":"117761411426581485","time":"15:00","area":"수원시"},
+{"date":"2027-01-14","store":"카드래곤","type":"넥서스 나이트","id":"117766561479188500","time":"19:00","area":"강남구"},
+{"date":"2027-01-14","store":"MTG Humphreys tabletop","type":"넥서스 나이트","id":"117801149498047039","time":"18:30","area":"평택시"},
+{"date":"2027-01-13","store":"주안 티씨지아레나","type":"넥서스 나이트","id":"117852904952016110","time":"20:00","area":"미추홀구"},
+{"date":"2027-01-13","store":"카드홀릭","type":"넥서스 나이트","id":"117788965868480412","time":"19:30","area":"평택시"},
+{"date":"2027-01-13","store":"트랩카드 TCG","type":"넥서스 나이트","id":"117816603163025966","time":"19:30","area":"중랑구"},
+{"date":"2027-01-13","store":"로이쿠지","type":"넥서스 나이트","id":"117749046729399239","time":"19:00","area":"송파구"},
+{"date":"2027-01-12","store":"어바웃TCG","type":"넥서스 나이트","id":"117771790077144824","time":"19:30","area":"관악구"},
+{"date":"2027-01-12","store":"킨들샵","type":"넥서스 나이트","id":"117777442492952432","time":"19:30","area":"광진구"},
+{"date":"2027-01-12","store":"역곡 스카이스크레이퍼","type":"넥서스 나이트","id":"117783878925289007","time":"19:30","area":"부천시"},
+{"date":"2027-01-12","store":"카드스타","type":"넥서스 나이트","id":"117845573987118069","time":"19:30","area":"송파구"},
+{"date":"2027-01-12","store":"카드냥 당산","type":"넥서스 나이트","id":"117868323695643523","time":"19:30","area":"영등포구"},
+{"date":"2027-01-12","store":"강동 카드타운","type":"넥서스 나이트","id":"117767196917424951","time":"18:00","area":"강동구"},
+{"date":"2027-01-11","store":"롤링다이스 평택","type":"넥서스 나이트","id":"117766490224835054","time":"19:15","area":"평택시"},
+{"date":"2027-01-11","store":"덕 케이브","type":"넥서스 나이트","id":"117782718287117077","time":"18:30","area":"성남시"},
+{"date":"2027-01-10","store":"카드포유","type":"넥서스 나이트","id":"117761609723738627","time":"18:00","area":"동작구"},
+{"date":"2027-01-10","store":"평택 카드빌리지","type":"넥서스 나이트","id":"117794073854984200","time":"14:00","area":"평택시"},
+{"date":"2027-01-10","store":"야탑배틀시티","type":"넥서스 나이트","id":"117698201394126103","time":"13:00","area":"성남시"},
+{"date":"2027-01-09","store":"이수듀얼파크","type":"넥서스 나이트","id":"117760888008046706","time":"17:30","area":"동작구"},
+{"date":"2027-01-09","store":"보드게임카페 타이쿤","type":"넥서스 나이트","id":"117784605243788160","time":"17:00","area":"미추홀구"},
+{"date":"2027-01-09","store":"데쿠데쿠","type":"넥서스 나이트","id":"117784262569413193","time":"14:00","area":"관악구"},
+{"date":"2027-01-09","store":"카드스타","type":"스토어 예선","id":"117845600398191617","time":"13:30","area":"송파구"},
+{"date":"2027-01-09","store":"어바웃TCG","type":"스토어 예선","id":"117840377840676180","time":"13:00","area":"관악구"},
+{"date":"2027-01-09","store":"트레이너스","type":"스토어 예선","id":"117857769194297417","time":"12:30","area":"안양시"},
+{"date":"2027-01-09","store":"롤링다이스","type":"넥서스 나이트","id":"117823025154558559","time":"12:00","area":"마포구","note":"공식 대회 이름은 스토어 예선"},
+{"date":"2027-01-08","store":"트레이너스","type":"넥서스 나이트","id":"117782882134377836","time":"19:30","area":"안양시"},
+{"date":"2027-01-08","store":"롤링다이스","type":"넥서스 나이트","id":"117839811960957103","time":"19:30","area":"마포구"},
+{"date":"2027-01-08","store":"여기와바라 평택 팽성점","type":"넥서스 나이트","id":"117771463283703877","time":"19:00","area":"평택시"},
+{"date":"2027-01-08","store":"티씨지 트레이서즈","type":"넥서스 나이트","id":"117761406682692287","time":"15:00","area":"수원시"},
+{"date":"2027-01-07","store":"카드래곤","type":"넥서스 나이트","id":"117766557179099742","time":"19:00","area":"강남구"},
+{"date":"2027-01-07","store":"MTG Humphreys tabletop","type":"넥서스 나이트","id":"117801145243795330","time":"18:30","area":"평택시"},
+{"date":"2027-01-06","store":"주안 티씨지아레나","type":"넥서스 나이트","id":"117852902528043778","time":"20:00","area":"미추홀구"},
+{"date":"2027-01-06","store":"트랩카드 TCG","type":"넥서스 나이트","id":"117778921358867652","time":"19:30","area":"중랑구"},
+{"date":"2027-01-06","store":"카드홀릭","type":"넥서스 나이트","id":"117788963968788379","time":"19:30","area":"평택시"},
+{"date":"2027-01-06","store":"로이쿠지","type":"넥서스 나이트","id":"117749045023031591","time":"19:00","area":"송파구"},
+{"date":"2027-01-05","store":"어바웃TCG","type":"넥서스 나이트","id":"117771786780706833","time":"19:30","area":"관악구"},
+{"date":"2027-01-05","store":"킨들샵","type":"넥서스 나이트","id":"117777440365129583","time":"19:30","area":"광진구"},
+{"date":"2027-01-05","store":"역곡 스카이스크레이퍼","type":"넥서스 나이트","id":"117783874039318061","time":"19:30","area":"부천시"},
+{"date":"2027-01-05","store":"카드스타","type":"넥서스 나이트","id":"117845570632264692","time":"19:30","area":"송파구"},
+{"date":"2027-01-05","store":"카드냥 당산","type":"넥서스 나이트","id":"117868321849354180","time":"19:30","area":"영등포구"},
+{"date":"2027-01-05","store":"강동 카드타운","type":"넥서스 나이트","id":"117767185472937776","time":"18:00","area":"강동구"},
+{"date":"2027-01-04","store":"롤링다이스 평택","type":"넥서스 나이트","id":"117766487590363012","time":"19:15","area":"평택시"},
+{"date":"2027-01-04","store":"덕 케이브","type":"넥서스 나이트","id":"117782711432168773","time":"18:30","area":"성남시"},
+{"date":"2027-01-03","store":"하비게임몰 부천","type":"넥서스 나이트","id":"117863814293634797","time":"19:00","area":"부천시"},
+{"date":"2027-01-03","store":"카드포유","type":"넥서스 나이트","id":"117761603663133973","time":"18:00","area":"동작구"},
+{"date":"2027-01-03","store":"평택 카드빌리지","type":"넥서스 나이트","id":"117794072753567272","time":"14:00","area":"평택시"},
+{"date":"2027-01-03","store":"카드홀릭","type":"스토어 예선","id":"117834948040309889","time":"13:00","area":"평택시"},
 {"date":"2027-01-03","store":"티씨지아일랜드","type":"넥서스 나이트","id":"117776622038381948"},
-{"date":"2027-01-02","store":"카드빌리지 천안점","type":"넥서스 나이트","id":"117858073845161315"},
+{"date":"2027-01-02","store":"이수듀얼파크","type":"넥서스 나이트","id":"117760884987558373","time":"17:30","area":"동작구"},
+{"date":"2027-01-02","store":"보드게임카페 타이쿤","type":"넥서스 나이트","id":"117784599008971115","time":"17:30","area":"미추홀구"},
+{"date":"2027-01-02","store":"티씨지 트레이서즈","type":"넥서스 나이트","id":"117761388001589915","time":"16:00","area":"수원시"},
+{"date":"2027-01-02","store":"데쿠데쿠","type":"넥서스 나이트","id":"117784260115911389","time":"14:00","area":"관악구"},
+{"date":"2027-01-02","store":"리즈 스튜디오TCG","type":"넥서스 나이트","id":"117849467358124022","time":"14:00","area":"강남구"},
+{"date":"2027-01-02","store":"카드빌리지 천안점","type":"넥서스 나이트","id":"117858073845161315","time":"14:00","area":"천안시"},
+{"date":"2027-01-02","store":"트레이너스","type":"스토어 예선","id":"117857766434601213","time":"12:30","area":"안양시"},
+{"date":"2027-01-02","store":"롤링다이스","type":"넥서스 나이트","id":"117822879324984368","time":"12:00","area":"마포구","note":"공식 대회 이름은 스토어 예선"},
+{"date":"2027-01-02","store":"카드샵와우","type":"넥서스 나이트","id":"117850197853123838","time":"00:30","area":"은평구"},
+{"date":"2027-01-01","store":"트레이너스","type":"넥서스 나이트","id":"117782876218347109","time":"19:30","area":"안양시"},
+{"date":"2027-01-01","store":"롤링다이스","type":"넥서스 나이트","id":"117839806952827053","time":"19:30","area":"마포구"},
+{"date":"2027-01-01","store":"티씨지 새틀라이트","type":"넥서스 나이트","id":"117845348584237989","time":"19:30","area":"부평구"},
+{"date":"2027-01-01","store":"만수듀얼존","type":"넥서스 나이트","id":"117861892241040841","time":"19:30","area":"남동구"},
+{"date":"2027-01-01","store":"여기와바라 평택 팽성점","type":"넥서스 나이트","id":"117771461798953927","time":"19:00","area":"평택시"},
+{"date":"2027-01-01","store":"리얼카드샵","type":"넥서스 나이트","id":"117858060278291754","time":"16:00","area":"서대문구"},
+{"date":"2027-01-01","store":"목동듀얼파크","type":"넥서스 나이트","id":"117867153262256556","time":"16:00","area":"양천구"},
 {"date":"2027-01-01","store":"일산듀얼팩토리","type":"넥서스 나이트","id":"117761504301185821"},
-{"date":"2027-01-01","store":"리얼카드샵","type":"넥서스 나이트","id":"117858060278291754"},
-{"date":"2027-01-01","store":"여기와바라 평택 팽성점","type":"넥서스 나이트","id":"117771461798953927"},
-{"date":"2027-01-01","store":"트레이너스","type":"넥서스 나이트","id":"117782876218347109"},
-{"date":"2027-01-01","store":"롤링다이스","type":"넥서스 나이트","id":"117839806952827053"},
-{"date":"2027-01-01","store":"티씨지 새틀라이트","type":"넥서스 나이트","id":"117845348584237989"},
-{"date":"2027-01-01","store":"만수듀얼존","type":"넥서스 나이트","id":"117861892241040841"},
-{"date":"2026-12-31","store":"MTGOSANTABLETOP","type":"넥서스 나이트","id":"117800043495797882"},
-{"date":"2026-12-31","store":"MTG Humphreys tabletop","type":"넥서스 나이트","id":"117801143174543904"},
-{"date":"2026-12-31","store":"카드래곤","type":"넥서스 나이트","id":"117766552705818640"},
-{"date":"2026-12-31","store":"하비게임몰 종로점","type":"넥서스 나이트","id":"117790891395856162"},
-{"date":"2026-12-31","store":"세컨드루트","type":"넥서스 나이트","id":"117844812747394067"},
-{"date":"2026-12-31","store":"GGX","type":"넥서스 나이트","id":"117847515883024795"},
-{"date":"2026-12-30","store":"카드메이트","type":"넥서스 나이트","id":"117856621906292841"},
-{"date":"2026-12-30","store":"카드홀릭","type":"넥서스 나이트","id":"117575603386733971"},
-{"date":"2026-12-30","store":"트랩카드 TCG","type":"넥서스 나이트","id":"117778909923216673"},
-{"date":"2026-12-30","store":"LAS TCG","type":"넥서스 나이트","id":"117828517803016802"},
-{"date":"2026-12-30","store":"도곡듀얼샵","type":"넥서스 나이트","id":"117851847675830021"},
-{"date":"2026-12-30","store":"포카드","type":"넥서스 나이트","id":"117856167638794064"},
-{"date":"2026-12-30","store":"카드빈","type":"넥서스 나이트","id":"117761165734541742"},
-{"date":"2026-12-30","store":"주안 티씨지아레나","type":"넥서스 나이트","id":"117783336991982681"},
-{"date":"2026-12-30","store":"꾸러기 카드샵","type":"넥서스 나이트","id":"117858220905992706"},
-{"date":"2027-01-24","store":"카드홀릭","type":"스토어 예선","id":"117834958053012338"},
-{"date":"2027-01-24","store":"역곡 스카이스크레이퍼","type":"스토어 예선","id":"117823665146404681"},
-{"date":"2027-01-23","store":"카드스타","type":"스토어 예선","id":"117845613550808111"},
-{"date":"2027-01-23","store":"어바웃TCG","type":"스토어 예선","id":"117840397933603149"},
-{"date":"2027-01-17","store":"킨들샵","type":"스토어 예선","id":"117846559643177508"},
-{"date":"2027-01-09","store":"카드스타","type":"스토어 예선","id":"117845600398191617"},
-{"date":"2027-01-09","store":"어바웃TCG","type":"스토어 예선","id":"117840377840676180"},
-{"date":"2027-01-09","store":"트레이너스","type":"스토어 예선","id":"117857769194297417"},
-{"date":"2027-01-03","store":"카드홀릭","type":"스토어 예선","id":"117834948040309889"},
-{"date":"2027-01-02","store":"트레이너스","type":"스토어 예선","id":"117857766434601213"},
-{"date":"2026-12-30","store":"오즈보드게임카페 신림점","type":"넥서스 나이트","id":"117840113731561731"},
-{"date":"2026-12-30","store":"로이쿠지","type":"넥서스 나이트","id":"117521923044858331"},
+{"date":"2026-12-31","store":"세컨드루트","type":"넥서스 나이트","id":"117844812747394067","time":"19:30","area":"관악구"},
+{"date":"2026-12-31","store":"GGX","type":"넥서스 나이트","id":"117847515883024795","time":"19:30","area":"서울특별시"},
+{"date":"2026-12-31","store":"카드래곤","type":"넥서스 나이트","id":"117766552705818640","time":"19:00","area":"강남구"},
+{"date":"2026-12-31","store":"하비게임몰 종로점","type":"넥서스 나이트","id":"117790891395856162","time":"19:00","area":"종로구"},
+{"date":"2026-12-31","store":"MTGOSANTABLETOP","type":"넥서스 나이트","id":"117800043495797882","time":"18:30","area":"평택시"},
+{"date":"2026-12-31","store":"MTG Humphreys tabletop","type":"넥서스 나이트","id":"117801143174543904","time":"18:30","area":"평택시"},
+{"date":"2026-12-30","store":"카드빈","type":"넥서스 나이트","id":"117761165734541742","time":"20:00","area":"성남시"},
+{"date":"2026-12-30","store":"주안 티씨지아레나","type":"넥서스 나이트","id":"117783336991982681","time":"20:00","area":"미추홀구"},
+{"date":"2026-12-30","store":"꾸러기 카드샵","type":"넥서스 나이트","id":"117858220905992706","time":"20:00","area":"영등포구"},
+{"date":"2026-12-30","store":"카드홀릭","type":"넥서스 나이트","id":"117575603386733971","time":"19:30","area":"평택시"},
+{"date":"2026-12-30","store":"트랩카드 TCG","type":"넥서스 나이트","id":"117778909923216673","time":"19:30","area":"중랑구"},
+{"date":"2026-12-30","store":"LAS TCG","type":"넥서스 나이트","id":"117828517803016802","time":"19:30","area":"안산시"},
+{"date":"2026-12-30","store":"도곡듀얼샵","type":"넥서스 나이트","id":"117851847675830021","time":"19:30","area":"강남구"},
+{"date":"2026-12-30","store":"포카드","type":"넥서스 나이트","id":"117856167638794064","time":"19:30","area":"강남구"},
+{"date":"2026-12-30","store":"카드메이트","type":"넥서스 나이트","id":"117856621906292841","time":"19:15","area":"화성시"},
+{"date":"2026-12-30","store":"로이쿠지","type":"넥서스 나이트","id":"117521923044858331","time":"19:00","area":"송파구"},
+{"date":"2026-12-30","store":"오즈보드게임카페 신림점","type":"넥서스 나이트","id":"117840113731561731","time":"19:00","area":"관악구"},
 {"date":"2026-12-29","store":"아현 카드킹덤","type":"넥서스 나이트","id":"117858211738751473"},
 {"date":"2026-12-29","store":"역곡 스카이스크레이퍼","type":"넥서스 나이트","id":"117783811431466531"},
 {"date":"2026-12-29","store":"어바웃TCG","type":"넥서스 나이트","id":"117771780232677392"},
@@ -589,10 +733,40 @@ function renderNews(){
   $("tr-news").innerHTML=rows.length?`<ul class="news">${rows.map(n=>`<li><span class="d">${md(n.date)}</span><span class="t">${pair(champDoms(n.champ))}<b>${esc(n.champ)}</b><span>${esc(n.store)} ${esc(n.event||"")}${n.players?` (${n.players}명)`:""}</span></span><small>우승 ${esc(n.winner||"미상")} · <a href="${esc(webUrl(n.url))}" target="_blank" rel="noopener">${esc(n.from)}</a></small></li>`).join("")}</ul>`:`<p class="empty">아직 모은 소식이 없습니다.</p>`;
 }
 
+// 일정 달력: EVENTS를 달별 달력으로 보여 주고, 날짜를 누르면 그날 대회 목록이 나옵니다.
+const CAL={ym:null,day:null,type:""},pad2=n=>String(n).padStart(2,"0");
+const todayStr=()=>{const t=new Date();return t.getFullYear()+"-"+pad2(t.getMonth()+1)+"-"+pad2(t.getDate())};
+const calMonths=[...new Set(EVENTS.map(e=>e.date.slice(0,7)))].sort();
+const evUrl=e=>/^\d+$/.test(e.id||"")?"https://playriftbound.com/ko-KR/events/"+e.id:"#";
+function renderCal(){
+  if(!calMonths.length){$("cal-grid").innerHTML="";$("cal-list").innerHTML=`<p class="empty">등록된 일정이 없습니다.</p>`;return}
+  const today=todayStr(),rows=EVENTS.filter(e=>!CAL.type||e.type===CAL.type);
+  if(!CAL.ym)CAL.ym=calMonths.includes(today.slice(0,7))?today.slice(0,7):calMonths.find(m=>m>today)||calMonths[calMonths.length-1];
+  const inMonth=rows.filter(e=>e.date.slice(0,7)===CAL.ym),ds=[...new Set(inMonth.map(e=>e.date))].sort();
+  if(!CAL.day||CAL.day.slice(0,7)!==CAL.ym)CAL.day=ds.find(d=>d>=today)||ds[ds.length-1]||CAL.ym+"-01";
+  const[y,m]=CAL.ym.split("-").map(Number),first=new Date(y,m-1,1).getDay(),len=new Date(y,m,0).getDate(),mi=calMonths.indexOf(CAL.ym);
+  $("cal-title").textContent=y+"년 "+m+"월";
+  $("cal-prev").disabled=mi<=0;$("cal-next").disabled=mi>=calMonths.length-1;
+  let h=[..."일월화수목금토"].map(w=>`<span class="wk">${w}</span>`).join("")+"<span></span>".repeat(first);
+  for(let d=1;d<=len;d++){
+    const k=CAL.ym+"-"+pad2(d),ev=inMonth.filter(e=>e.date===k),nq=ev.filter(e=>/예선/.test(e.type)).length,nn=ev.length-nq;
+    h+=`<button type="button" class="cd${ev.length?"":" none"}${k<today?" past":""}${k===today?" today":""}" data-d="${k}" aria-pressed="${k===CAL.day}" aria-label="${m}월 ${d}일 ${wd(k)}요일${k===today?", 오늘":""}, 넥서스 나이트 ${nn}개, 스토어 예선 ${nq}개"><b>${d}</b><span class="cn" aria-hidden="true">${nn?`<i>${nn}</i>`:""}${nq?`<i class="q">${nq}</i>`:""}</span></button>`;
+  }
+  $("cal-grid").innerHTML=h;
+  const list=rows.filter(e=>e.date===CAL.day).sort((a,b)=>(a.time||"99").localeCompare(b.time||"99")||a.store.localeCompare(b.store,"ko"));
+  $("cal-day").textContent=md(CAL.day)+" "+wd(CAL.day)+"요일"+(CAL.day===today?" (오늘)":"")+" · "+list.length+"개";
+  $("cal-list").innerHTML=list.length?`<ul class="evs">${list.map(e=>`<li><span class="tm">${esc(e.time||"–")}</span><span class="t"><span class="ev${/예선/.test(e.type)?" q":""}">${esc(e.type)}</span><a href="${evUrl(e)}" target="_blank" rel="noopener">${esc(e.store)}</a></span><small>${esc([e.area,e.note].filter(Boolean).join(" · ")||"공식 페이지에서 확인")}</small></li>`).join("")}</ul>`:`<p class="empty">이 날은 등록된 대회가 없습니다.</p>`;
+  document.querySelectorAll("#cal-chips .chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.k===CAL.type)));
+}
+$("cal-chips").innerHTML=[["","전체"],["넥서스 나이트","넥서스 나이트"],["스토어 예선","스토어 예선"]].map(([k,t])=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${k===""}">${t}<b>${EVENTS.filter(e=>!k||e.type===k).length}</b></button>`).join("");
+$("cal-chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;CAL.type=b.dataset.k;renderCal()});
+$("cal-grid").addEventListener("click",e=>{const b=e.target.closest(".cd");if(!b)return;CAL.day=b.dataset.d;renderCal();const n=document.querySelector(`.cd[data-d="${CAL.day}"]`);if(n)n.focus({preventScroll:true})});
+const calStep=n=>{const i=calMonths.indexOf(CAL.ym)+n;if(i<0||i>=calMonths.length)return;CAL.ym=calMonths[i];CAL.day=null;renderCal()};
+$("cal-prev").addEventListener("click",()=>calStep(-1));$("cal-next").addEventListener("click",()=>calStep(1));
+
 function route(){
-  const v=location.hash==="#trend"?"trend":"decks";
-  $("view-decks").hidden=v!=="decks";$("view-trend").hidden=v!=="trend";
-  for(const k of["decks","trend"]){const t=$("tab-"+k);if(k===v)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")}
+  const v=location.hash==="#trend"?"trend":location.hash==="#cal"?"cal":"decks";
+  for(const k of["decks","trend","cal"]){$("view-"+k).hidden=k!==v;const t=$("tab-"+k);if(k===v)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")}
 }
 
 // 머리띠 요약
@@ -623,7 +797,7 @@ $("q").addEventListener("input",e=>{state.q=e.target.value;renderList()});
 $("count").addEventListener("click",e=>{if(!e.target.closest("#clear"))return;state.q=state.champ=state.store="";syncControls();renderList();const c=document.querySelector("#champ-chips .chip");if(c)c.focus({preventScroll:true})});
 $("list").addEventListener("toggle",e=>{const t=e.target;if(t.classList&&t.classList.contains("deck")){if(t.open)opened.add(t.dataset.id);else opened.delete(t.dataset.id)}},true);
 
-renderList();renderTrend();renderNews();route();addEventListener("hashchange",route);
+renderList();renderTrend();renderNews();renderCal();route();addEventListener("hashchange",route);
 
 // 새 버전이 올라와 페이지가 다시 열릴 때 검색어·고른 조건·펼친 덱을 되살립니다.
 function restore(s){
